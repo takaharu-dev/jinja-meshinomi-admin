@@ -9,6 +9,7 @@ use App\Models\Photo;
 use App\Models\Shop;
 use App\Models\Shrine;
 use App\Models\User;
+use App\Support\PhotoOptimizer;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\Testing\TestAction;
@@ -33,12 +34,27 @@ it('写真をアップロードでき、設定のディスクとフォルダに�
 
     $photo = $owner->photos()->sole();
     expect($photo->caption)->toBe('鳥居')
-        ->and($photo->path)->toStartWith(config('admin.photos.directory').'/');
+        ->and($photo->path)->toStartWith(config('admin.photos.directory').'/')
+        ->and($photo->path)->toEndWith('.webp');
     Storage::disk('public')->assertExists($photo->path);
 })->with([
     '神社' => [EditShrine::class, fn () => Shrine::factory()->create()],
     'お店' => [EditShop::class, fn () => Shop::factory()->create()],
 ]);
+
+it('大きな写真は縮めて WebP にしてから保存する', function () {
+    $shrine = Shrine::factory()->create();
+
+    Livewire::test(PhotosRelationManager::class, ['ownerRecord' => $shrine, 'pageClass' => EditShrine::class])
+        ->callAction(TestAction::make(CreateAction::class)->table(), [
+            'path' => UploadedFile::fake()->image('honden.jpg', 4000, 3000),
+        ])
+        ->assertHasNoFormErrors();
+
+    $info = getimagesizefromstring(Storage::disk('public')->get($shrine->photos()->sole()->path));
+    expect($info['mime'])->toBe('image/webp')
+        ->and([$info[0], $info[1]])->toBe([PhotoOptimizer::MAX_EDGE, 1200]);
+});
 
 it('追加した写真は最後に並ぶ', function () {
     $shrine = Shrine::factory()->create();
