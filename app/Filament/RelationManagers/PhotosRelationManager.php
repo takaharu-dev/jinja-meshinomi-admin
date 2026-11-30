@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\RelationManagers;
 
 use App\Models\Photo;
+use App\Support\PhotoOptimizer;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -15,6 +16,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
  * 写真（神社・参拝記録・お店で共通）。
@@ -22,6 +24,7 @@ use Filament\Tables\Table;
  * 保存先のディスクとフォルダは config/admin.php の photos（ADMIN_PHOTO_DISK）で決める。
  * public から s3 / R2 に切り替えても、この画面は変えなくてよい。
  * ファイルの削除は Photo モデルの deleted イベントで行う。
+ * アップロードした写真は元のまま保存せず、PhotoOptimizer で縮めて WebP にしてから保存する。
  */
 class PhotosRelationManager extends RelationManager
 {
@@ -45,6 +48,10 @@ class PhotosRelationManager extends RelationManager
                 ->visibility('public')
                 ->maxSize(self::MAX_SIZE_KB)
                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                // 元の大きさのままだと重いので、縮めて WebP にし、キャッシュの指定を付けて保存する
+                ->saveUploadedFileUsing(
+                    fn (TemporaryUploadedFile $file): string => app(PhotoOptimizer::class)->store($file->get()),
+                )
                 // 差し替えたときに古いファイルが残らないようにする
                 ->deleteUploadedFileUsing(fn (string $file) => Photo::disk()->delete($file))
                 ->required()
