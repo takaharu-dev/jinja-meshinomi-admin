@@ -20,6 +20,6 @@ class CreateShrine extends CreateRecord
      */
     protected function getCreatedNotification(): ?Notification
     {
-        return parent::getCreatedNotification()?->body('下のタブで、悩み・最寄り駅・参拝後のお店・写真を追加してください。');
+        return parent::getCreatedNotification()?->body('下のタブで、悩み・祭神・くくり・最寄り駅・参拝後のお店・写真を追加してください。');
     }
 }
