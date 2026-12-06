@@ -13,6 +13,7 @@ use App\Models\Deity;
 use App\Models\Shrine;
 use App\Models\ShrineGroup;
 use App\Models\User;
+use App\Support\KanaRomaji;
 use Filament\Actions\AttachAction;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -217,4 +218,73 @@ describe('テーブル', function () {
 
         $shrine->deities()->attach($deity);
     })->throws(QueryException::class);
+});
+
+describe('祭神の slug', function () {
+    it('読みがなをローマ字にする', function (string $kana, string $slug) {
+        expect(KanaRomaji::convert($kana))->toBe($slug);
+    })->with([
+        ['すがわらのみちざねこう', 'sugawaranomichizanekou'],
+        ['あまてらすおおみかみ', 'amaterasuoomikami'],
+        ['しょうけんこうたいごう', 'shoukenkoutaigou'],
+        ['くずりゅうのおおかみ', 'kuzuryuunoookami'],
+        ['にゃくいちおうじ', 'nyakuichiouji'],
+        ['ほっけ', 'hokke'],
+        ['マッチ', 'matchi'],
+        ['ジョン・まんじろう 2', 'jonmanjirou2'],
+    ]);
+
+    it('slug を空のまま作ると読みがなから作り、重なったら番号を付ける', function () {
+        $a = Deity::factory()->create(['name' => '天照大御神', 'kana' => 'あまてらすおおみかみ']);
+        $b = Deity::factory()->create(['name' => '天照大御神荒御魂', 'kana' => 'あまてらすおおみかみ']);
+        $c = Deity::factory()->create(['name' => '読みがなのない神様', 'kana' => null]);
+
+        expect($a->slug)->toBe('amaterasuoomikami')
+            ->and($b->slug)->toBe('amaterasuoomikami-2')
+            ->and($c->slug)->toBeNull();
+    });
+
+    it('画面で slug を指定でき、空なら読みがなから作る', function () {
+        Livewire::test(CreateDeity::class)
+            ->fillForm(['name' => '菅原道真公', 'slug' => 'tenjin', 'kana' => 'すがわらのみちざねこう'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+        Livewire::test(CreateDeity::class)
+            ->fillForm(['name' => '平将門命', 'slug' => '', 'kana' => 'たいらのまさかどのみこと'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        expect(Deity::firstWhere('name', '菅原道真公')->slug)->toBe('tenjin')
+            ->and(Deity::firstWhere('name', '平将門命')->slug)->toBe('tairanomasakadonomikoto');
+    });
+
+    it('slug の形と重複を検証する', function () {
+        Deity::factory()->create(['slug' => 'tenjin']);
+
+        Livewire::test(CreateDeity::class)
+            ->fillForm(['name' => 'A', 'slug' => 'tenjin'])
+            ->call('create')
+            ->assertHasFormErrors(['slug' => 'unique']);
+        Livewire::test(CreateDeity::class)
+            ->fillForm(['name' => 'B', 'slug' => 'Ten Jin'])
+            ->call('create')
+            ->assertHasFormErrors(['slug' => 'regex']);
+    });
+
+    it('deities:fill-slugs で slug が空の祭神を埋める', function () {
+        $a = Deity::factory()->create(['name' => '大国主大神', 'kana' => 'おおくにぬしのおおかみ']);
+        $b = Deity::factory()->create(['name' => '読みなし', 'kana' => null]);
+        // 読みがなを入れる前に作られた祭神（slug が空のまま）を再現する
+        Deity::query()->whereKey($a->id)->update(['slug' => null]);
+
+        $this->artisan('deities:fill-slugs', ['--dry-run' => true])->assertSuccessful();
+        expect($a->fresh()->slug)->toBeNull();
+
+        $this->artisan('deities:fill-slugs')
+            ->expectsOutputToContain('入れた: 1件')
+            ->expectsOutputToContain('読みなし')
+            ->assertSuccessful();
+        expect($a->fresh()->slug)->toBe('ookuninushinoookami')
+            ->and($b->fresh()->slug)->toBeNull();
+    });
 });

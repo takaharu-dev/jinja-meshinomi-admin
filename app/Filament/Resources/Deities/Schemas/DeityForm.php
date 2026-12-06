@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Deities\Schemas;
 
+use App\Filament\Forms\SlugInput;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -36,10 +37,17 @@ class DeityForm
                 ->required()
                 ->maxLength(255)
                 ->unique(table: 'deities', column: 'name', ignoreRecord: true),
+            TextInput::make('slug')
+                ->label('スラッグ（URL）')
+                ->placeholder('空なら読みがなから自動で作る')
+                ->helperText('サイトの祭神ページの URL（/deities/スラッグ）。小文字の英数字とハイフンだけ。空のまま保存すると読みがなから作る')
+                ->maxLength(255)
+                ->regex(SlugInput::PATTERN)
+                ->unique(table: 'deities', column: 'slug', ignoreRecord: true),
             TextInput::make('kana')
                 ->label('読みがな')
                 ->placeholder('あまてらすおおみかみ')
-                ->helperText('分からなければ空のまま。サイトでは名前にふりがなとして出す')
+                ->helperText('分からなければ空のまま。サイトでは名前にふりがなとして出す。スラッグを空にしておくと、ここから URL を作る')
                 ->maxLength(255),
         ];
     }
