@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPhotos;
 use App\Models\Pivots\ShrineDeity;
 use App\Support\KanaRomaji;
 use Database\Factories\DeityFactory;
@@ -14,14 +15,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * 祭神（神社に祀られている神様。天照大御神、菅原道真公 など）。
+ * 本体の祭神ページ（/deities/{slug}）に、紹介文・別名・神話・ご利益（悩み）・写真を出す。
  *
  * @property ShrineDeity $pivot
  */
-#[Fillable(['name', 'slug', 'kana'])]
+#[Fillable(['name', 'slug', 'kana', 'summary', 'aliases', 'description', 'myth'])]
 class Deity extends Model
 {
     /** @use HasFactory<DeityFactory> */
-    use HasFactory;
+    use HasFactory, HasPhotos;
 
     protected static function booted(): void
     {
@@ -61,5 +63,15 @@ class Deity extends Model
             ->using(ShrineDeity::class)
             ->withPivot('sort_order')
             ->withTimestamps();
+    }
+
+    /**
+     * ご利益。本体の祭神ページから、その悩みの神社の一覧へリンクする。
+     *
+     * @return BelongsToMany<Worry, $this>
+     */
+    public function worries(): BelongsToMany
+    {
+        return $this->belongsToMany(Worry::class)->withTimestamps()->orderBy('worries.sort_order');
     }
 }

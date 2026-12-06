@@ -92,3 +92,33 @@ it('写真を消すとファイルも消える', function () {
     expect(Photo::find($photo->id))->toBeNull();
     Storage::disk('public')->assertMissing($path);
 });
+
+it('フリー素材の出典（撮影者・ライセンス・元の URL）を保存できる', function () {
+    $shrine = Shrine::factory()->create();
+
+    Livewire::test(PhotosRelationManager::class, ['ownerRecord' => $shrine, 'pageClass' => EditShrine::class])
+        ->callAction(TestAction::make(CreateAction::class)->table(), [
+            'path' => UploadedFile::fake()->image('torii.jpg', 800, 600),
+            'caption' => '鳥居',
+            'credit' => 'Example Author',
+            'license' => 'CC BY-SA 4.0',
+            'source_url' => 'https://commons.wikimedia.org/wiki/File:Example.jpg',
+        ])
+        ->assertHasNoFormErrors();
+
+    $photo = $shrine->photos()->sole();
+    expect($photo->credit)->toBe('Example Author')
+        ->and($photo->license)->toBe('CC BY-SA 4.0')
+        ->and($photo->source_url)->toBe('https://commons.wikimedia.org/wiki/File:Example.jpg');
+});
+
+it('元の URL は URL の形だけ受け付ける', function () {
+    $shrine = Shrine::factory()->create();
+
+    Livewire::test(PhotosRelationManager::class, ['ownerRecord' => $shrine, 'pageClass' => EditShrine::class])
+        ->callAction(TestAction::make(CreateAction::class)->table(), [
+            'path' => UploadedFile::fake()->image('torii.jpg', 800, 600),
+            'source_url' => 'not a url',
+        ])
+        ->assertHasFormErrors(['source_url' => 'url']);
+});

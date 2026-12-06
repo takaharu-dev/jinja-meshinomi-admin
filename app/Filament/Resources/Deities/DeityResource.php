@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Deities;
 
+use App\Filament\RelationManagers\PhotosRelationManager;
 use App\Filament\Resources\Deities\Pages\CreateDeity;
 use App\Filament\Resources\Deities\Pages\EditDeity;
 use App\Filament\Resources\Deities\Pages\ListDeities;
@@ -46,6 +47,13 @@ class DeityResource extends Resource
     public static function table(Table $table): Table
     {
         return DeitiesTable::configure($table);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            PhotosRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

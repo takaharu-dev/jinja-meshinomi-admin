@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Models\Deity;
 use App\Models\Shop;
 use App\Models\Shrine;
 use App\Models\VisitLog;
@@ -36,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
             'shrine' => Shrine::class,
             'visit_log' => VisitLog::class,
             'shop' => Shop::class,
+            'deity' => Deity::class,
         ]);
     }
 }
