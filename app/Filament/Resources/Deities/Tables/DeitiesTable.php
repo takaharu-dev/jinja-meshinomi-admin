@@ -17,6 +17,7 @@ class DeitiesTable
             ->columns([
                 TextColumn::make('name')->label('名前')->searchable()->sortable(),
                 TextColumn::make('kana')->label('読みがな')->searchable()->placeholder('未入力'),
+                TextColumn::make('slug')->label('スラッグ')->searchable()->placeholder('なし（ページを作らない）'),
                 TextColumn::make('shrines_count')->counts('shrines')->label('神社')->sortable(),
             ])
             ->defaultSort('name')

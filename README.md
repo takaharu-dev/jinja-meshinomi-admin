@@ -215,6 +215,7 @@ erDiagram
     }
     deities {
         string name UK
+        string slug UK
         string kana
     }
     shrine_deity {
@@ -256,6 +257,7 @@ erDiagram
 - 主なカラムだけ載せています。全テーブルに `id` と timestamps があります
 - `photos` は神社・参拝記録・お店に付くポリモーフィック関連です（`photoable_type` は `shrine` / `visit_log` / `shop`）
 - 祭神（`deities`）は `shrine_deity.sort_order` の先頭を主祭神として本体に出す。同じ神様は複数の神社で使い回す
+- 祭神の `slug` は本体の祭神ページ（`/deities/{slug}`）の URL。空のまま保存すると読みがなからローマ字で作る（`app/Support/KanaRomaji.php`）。slug が空の祭神は `artisan deities:fill-slugs` でまとめて埋められる
 - くくり（`shrine_groups`）は、あとで本体にくくり別の一覧ページを作れるよう `slug` を持つ。よく使うものは `artisan db:seed --class=ShrineGroupSeeder` で入る
 - `features.conditions` は、本体の `/api/shrines` と同じ形式（`worry` / `area` / `k` / `q`）の検索条件です。特集に並べる神社は、この条件で自動で決まります
 
