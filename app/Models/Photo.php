@@ -14,9 +14,10 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * 神社・参拝記録・お店の写真。
+ * 神社・参拝記録・お店・祭神の写真。
+ * フリー素材のときは credit（撮影者）・license・source_url を入れ、本体で出典として表示する。
  */
-#[Fillable(['path', 'caption', 'sort_order'])]
+#[Fillable(['path', 'caption', 'credit', 'license', 'source_url', 'sort_order'])]
 class Photo extends Model
 {
     /** @use HasFactory<PhotoFactory> */

@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Filament\RelationManagers\PhotosRelationManager;
 use App\Filament\Resources\Deities\Pages\CreateDeity;
+use App\Filament\Resources\Deities\Pages\EditDeity;
 use App\Filament\Resources\Deities\Pages\ListDeities;
 use App\Filament\Resources\ShrineGroups\Pages\CreateShrineGroup;
 use App\Filament\Resources\ShrineGroups\Pages\ListShrineGroups;
@@ -10,9 +12,11 @@ use App\Filament\Resources\Shrines\Pages\EditShrine;
 use App\Filament\Resources\Shrines\RelationManagers\DeitiesRelationManager;
 use App\Filament\Resources\Shrines\RelationManagers\GroupsRelationManager;
 use App\Models\Deity;
+use App\Models\Photo;
 use App\Models\Shrine;
 use App\Models\ShrineGroup;
 use App\Models\User;
+use App\Models\Worry;
 use App\Support\KanaRomaji;
 use Filament\Actions\AttachAction;
 use Filament\Actions\CreateAction;
@@ -20,6 +24,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DetachAction;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -287,4 +292,59 @@ describe('祭神の slug', function () {
         expect($a->fresh()->slug)->toBe('ookuninushinoookami')
             ->and($b->fresh()->slug)->toBeNull();
     });
+});
+
+describe('祭神の紹介・ご利益・写真', function () {
+    it('紹介文・別名・神話・ご利益を保存できる', function () {
+        $study = Worry::factory()->create(['sort_order' => 2]);
+        $career = Worry::factory()->create(['sort_order' => 1]);
+        $deity = Deity::factory()->create(['name' => '菅原道真公', 'kana' => 'すがわらのみちざねこう']);
+
+        Livewire::test(EditDeity::class, ['record' => $deity->getRouteKey()])
+            ->fillForm([
+                'summary' => '学問の神様',
+                'aliases' => '天神さま・天満大自在天神',
+                'description' => "一段落目\n\n二段落目",
+                'myth' => '飛梅の伝説',
+                'worries' => [$study->id, $career->id],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $deity = $deity->fresh();
+        expect($deity->summary)->toBe('学問の神様')
+            ->and($deity->aliases)->toBe('天神さま・天満大自在天神')
+            ->and($deity->description)->toBe("一段落目\n\n二段落目")
+            ->and($deity->myth)->toBe('飛梅の伝説')
+            ->and($deity->worries->pluck('id')->all())->toBe([$career->id, $study->id]);
+    });
+
+    it('祭神の編集画面に写真のタブがある', function () {
+        $deity = Deity::factory()->create();
+
+        Livewire::test(EditDeity::class, ['record' => $deity->getRouteKey()])
+            ->assertSeeLivewire(PhotosRelationManager::class);
+    });
+
+    it('祭神の写真は photoable_type が deity になり、祭神を消すとご利益の紐づけと写真も消える', function () {
+        $deity = Deity::factory()->create();
+        $worry = Worry::factory()->create();
+        $deity->worries()->attach($worry);
+        $photo = Photo::factory()->for($deity, 'photoable')->create();
+
+        expect(DB::table('photos')->where('id', $photo->id)->value('photoable_type'))->toBe('deity');
+
+        $deity->delete();
+
+        $this->assertDatabaseEmpty('deity_worry');
+        expect(Photo::find($photo->id))->toBeNull()
+            ->and(Worry::find($worry->id))->not->toBeNull();
+    });
+
+    it('ご利益に使われている悩みは消せない', function () {
+        $worry = Worry::factory()->create();
+        Deity::factory()->create()->worries()->attach($worry);
+
+        $worry->delete();
+    })->throws(QueryException::class);
 });

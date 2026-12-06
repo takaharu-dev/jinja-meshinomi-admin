@@ -217,7 +217,12 @@ erDiagram
         string name UK
         string slug UK
         string kana
+        string summary
+        text description
+        text myth
     }
+    deities ||--o{ deity_worry : ""
+    worries ||--o{ deity_worry : ""
     shrine_deity {
         bigint shrine_id FK
         bigint deity_id FK
@@ -255,8 +260,9 @@ erDiagram
 ```
 
 - 主なカラムだけ載せています。全テーブルに `id` と timestamps があります
-- `photos` は神社・参拝記録・お店に付くポリモーフィック関連です（`photoable_type` は `shrine` / `visit_log` / `shop`）
+- `photos` は神社・参拝記録・お店・祭神に付くポリモーフィック関連です（`photoable_type` は `shrine` / `visit_log` / `shop` / `deity`）。フリー素材や生成AIの画像は `credit`・`license`・`source_url` に出典を入れ、本体で表示します
 - 祭神（`deities`）は `shrine_deity.sort_order` の先頭を主祭神として本体に出す。同じ神様は複数の神社で使い回す
+- 祭神には本体の祭神ページに出す紹介（`summary`・`aliases`・`description`・`myth`）、ご利益（`deity_worry`）、写真を持てる。どれも空ならページに出さない
 - 祭神の `slug` は本体の祭神ページ（`/deities/{slug}`）の URL。空のまま保存すると読みがなからローマ字で作る（`app/Support/KanaRomaji.php`）。slug が空の祭神は `artisan deities:fill-slugs` でまとめて埋められる
 - くくり（`shrine_groups`）は、あとで本体にくくり別の一覧ページを作れるよう `slug` を持つ。よく使うものは `artisan db:seed --class=ShrineGroupSeeder` で入る
 - `features.conditions` は、本体の `/api/shrines` と同じ形式（`worry` / `area` / `k` / `q`）の検索条件です。特集に並べる神社は、この条件で自動で決まります

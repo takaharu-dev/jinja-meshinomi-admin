@@ -12,6 +12,7 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -19,7 +20,8 @@ use Filament\Tables\Table;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
- * 写真（神社・参拝記録・お店で共通）。
+ * 写真（神社・参拝記録・お店・祭神で共通）。
+ * フリー素材を使うときは、撮影者・ライセンス・元の URL を入れる（本体で出典として表示する）。
  *
  * 保存先のディスクとフォルダは config/admin.php の photos（ADMIN_PHOTO_DISK）で決める。
  * public から s3 / R2 に切り替えても、この画面は変えなくてよい。
@@ -61,6 +63,26 @@ class PhotosRelationManager extends RelationManager
                 ->helperText('画像の alt にも使う。何が写っているかを短く（例：愛宕神社の出世の石段）')
                 ->maxLength(255)
                 ->columnSpanFull(),
+            Fieldset::make('出典（フリー素材・生成AIのとき）')
+                ->columns(2)
+                ->schema([
+                    TextInput::make('credit')
+                        ->label('撮影者・作者')
+                        ->placeholder('Wikimedia Commons の作者名／生成AIで作成')
+                        ->helperText('サイトに出典として出す。自分で撮った写真なら空のまま。生成AIの画像は「生成AIで作成」と書く')
+                        ->maxLength(255),
+                    TextInput::make('license')
+                        ->label('ライセンス')
+                        ->placeholder('CC BY-SA 4.0')
+                        ->helperText('フリー素材のとき。CC0・CC BY・CC BY-SA・パブリックドメインのものだけ使う（NC・ND は使わない）')
+                        ->maxLength(255),
+                    TextInput::make('source_url')
+                        ->label('元のページの URL')
+                        ->helperText('フリー素材のとき')
+                        ->url()
+                        ->maxLength(2048)
+                        ->columnSpanFull(),
+                ]),
         ]);
     }
 
@@ -76,6 +98,10 @@ class PhotosRelationManager extends RelationManager
                     ->disk(config('admin.photos.disk'))
                     ->imageHeight(64),
                 TextColumn::make('caption')->label('説明')->placeholder('（説明なし）')->wrap(),
+                TextColumn::make('credit')
+                    ->label('出典')
+                    ->formatStateUsing(fn (?string $state, Photo $record): string => trim($state.' / '.$record->license, ' /'))
+                    ->placeholder('自分で撮影'),
             ])
             ->headerActions([
                 CreateAction::make()
