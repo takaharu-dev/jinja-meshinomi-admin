@@ -8,11 +8,13 @@ use App\Models\Feature;
 use App\Models\Prefecture;
 use App\Models\Shop;
 use App\Models\Shrine;
+use App\Models\ShrineGroup;
 use App\Models\Station;
 use App\Models\User;
 use App\Models\VisitLog;
 use App\Models\Worry;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\ShrineGroupSeeder;
 use Database\Seeders\ShrineSeeder;
 
 it('本体の直書きデータが入る', function () {
@@ -84,4 +86,13 @@ it('神社の URL は /tokyo/{区}/{正式名のローマ字} になり、本体
     $atago = Shrine::with('area.prefecture')->firstWhere('slug', 'atago-jinja');
     expect($atago->publicPath())->toBe('/tokyo/minato/atago-jinja')
         ->and(array_values(ShrineSeeder::LEGACY_IDS))->toEqualCanonicalizing(Shrine::pluck('slug')->all());
+});
+
+it('よく使うくくりが入り、何度実行しても増えず、書いた説明は残る', function () {
+    $this->seed(ShrineGroupSeeder::class);
+    ShrineGroup::firstWhere('slug', 'tokyo-jissha')->update(['description' => '説明']);
+    $this->seed(ShrineGroupSeeder::class);
+
+    expect(ShrineGroup::ordered()->pluck('name')->all())->toBe(['東京十社', '神宮', '大社', '東照宮', '天満宮'])
+        ->and(ShrineGroup::firstWhere('slug', 'tokyo-jissha')->description)->toBe('説明');
 });

@@ -8,6 +8,8 @@ use App\Filament\RelationManagers\PhotosRelationManager;
 use App\Filament\Resources\Shrines\Pages\CreateShrine;
 use App\Filament\Resources\Shrines\Pages\EditShrine;
 use App\Filament\Resources\Shrines\Pages\ListShrines;
+use App\Filament\Resources\Shrines\RelationManagers\DeitiesRelationManager;
+use App\Filament\Resources\Shrines\RelationManagers\GroupsRelationManager;
 use App\Filament\Resources\Shrines\RelationManagers\ShopsRelationManager;
 use App\Filament\Resources\Shrines\RelationManagers\StationsRelationManager;
 use App\Filament\Resources\Shrines\RelationManagers\WorriesRelationManager;
@@ -72,6 +74,8 @@ class ShrineResource extends Resource
     {
         return [
             WorriesRelationManager::class,
+            DeitiesRelationManager::class,
+            GroupsRelationManager::class,
             StationsRelationManager::class,
             ShopsRelationManager::class,
             PhotosRelationManager::class,

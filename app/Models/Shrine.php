@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\HasPhotos;
+use App\Models\Pivots\ShrineDeity;
 use App\Models\Pivots\ShrineShop;
 use App\Models\Pivots\ShrineStation;
 use App\Models\Pivots\ShrineWorry;
@@ -95,6 +96,34 @@ class Shrine extends Model
             ->withPivot('distance', 'recommend', 'sort_order')
             ->withTimestamps()
             ->orderByPivot('sort_order');
+    }
+
+    /**
+     * 祭神。先頭を主祭神として出す。
+     *
+     * @return BelongsToMany<Deity, $this, ShrineDeity>
+     */
+    public function deities(): BelongsToMany
+    {
+        // Laravel の規約だと deity_shrine になるので、テーブル名を明示する
+        return $this->belongsToMany(Deity::class, 'shrine_deity')
+            ->using(ShrineDeity::class)
+            ->withPivot('sort_order')
+            ->withTimestamps()
+            ->orderByPivot('sort_order');
+    }
+
+    /**
+     * くくり（東京十社・神宮・大社 など）。
+     *
+     * @return BelongsToMany<ShrineGroup, $this>
+     */
+    public function groups(): BelongsToMany
+    {
+        return $this->belongsToMany(ShrineGroup::class)
+            ->withTimestamps()
+            ->orderBy('shrine_groups.sort_order')
+            ->orderBy('shrine_groups.id');
     }
 
     /**

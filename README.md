@@ -50,11 +50,11 @@ flowchart LR
 | グループ | 項目 | できること |
 |---|---|---|
 | ＋ 登録する | 神社を登録・参拝記録を書く・お店を登録 | よく使う登録画面への近道 |
-| 一覧を見る | 神社 | 基本情報・紹介文・地酒・公開の編集。編集画面の下のタブで悩み（メイン）・最寄り駅（徒歩分数・最寄り）・参拝後のお店（距離・おすすめ）・写真を紐づける。一覧の上のタブで「公開中」「非公開」「写真がない」に絞れる |
+| 一覧を見る | 神社 | 基本情報・紹介文・地酒・公開の編集。編集画面の下のタブで悩み（メイン）・祭神（並び順。先頭が主祭神）・くくり・最寄り駅（徒歩分数・最寄り）・参拝後のお店（距離・おすすめ）・写真を紐づける。祭神とくくりはタブからその場で新しく作れる。一覧の上のタブで「公開中」「非公開」「写真がない」に絞れる |
 | | 参拝記録 | 参拝した日・神社・寄ったお店・本文（段落は空行区切り）。写真 |
 | | お店 | 店名・ジャンル・予算・日本酒・一人でも入りやすいか。写真 |
 | | 特集 | タイトル（件数を入れられる）・導入文と、並べる神社の条件（悩み・エリア・こだわり・キーワード） |
-| 設定（ふだんは触らない） | 悩み・エリアグループ・エリア・駅 | 表示名・スラッグ・並び順など。最初に整えたら、ふだんは触らない |
+| 設定（ふだんは触らない） | 悩み・エリアグループ・エリア・駅・祭神・くくり | 表示名・スラッグ・並び順など。最初に整えたら、ふだんは触らない。くくりは「東京十社」「神宮」「大社」「東照宮」「天満宮」のような神社をまとめる呼び名 |
 
 - ホーム（ダッシュボード）には「使い方」として、登録の順番（下準備 → 神社とお店 → 記事）と、各画面の件数・「一覧を見る」「登録する」ボタンを出す
 - メニューには件数を出し、一覧の見出しは「神社の一覧」、右上のボタンは「神社を登録」のように、何の画面で何ができるかを言葉で示す
@@ -146,6 +146,10 @@ erDiagram
     shrines ||--o{ shrine_shop : ""
     shops ||--o{ shrine_shop : ""
     shrines ||--o| shrine_sakes : ""
+    shrines ||--o{ shrine_deity : ""
+    deities ||--o{ shrine_deity : ""
+    shrines ||--o{ shrine_shrine_group : ""
+    shrine_groups ||--o{ shrine_shrine_group : ""
     shrines ||--o{ visit_logs : ""
     shops |o--o{ visit_logs : ""
 
@@ -209,6 +213,25 @@ erDiagram
         bool has_omiki
         string recommended_brand
     }
+    deities {
+        string name UK
+        string kana
+    }
+    shrine_deity {
+        bigint shrine_id FK
+        bigint deity_id FK
+        int sort_order
+    }
+    shrine_groups {
+        string slug UK
+        string name UK
+        text description
+        int sort_order
+    }
+    shrine_shrine_group {
+        bigint shrine_id FK
+        bigint shrine_group_id FK
+    }
     features {
         string slug UK
         string title
@@ -232,6 +255,8 @@ erDiagram
 
 - 主なカラムだけ載せています。全テーブルに `id` と timestamps があります
 - `photos` は神社・参拝記録・お店に付くポリモーフィック関連です（`photoable_type` は `shrine` / `visit_log` / `shop`）
+- 祭神（`deities`）は `shrine_deity.sort_order` の先頭を主祭神として本体に出す。同じ神様は複数の神社で使い回す
+- くくり（`shrine_groups`）は、あとで本体にくくり別の一覧ページを作れるよう `slug` を持つ。よく使うものは `artisan db:seed --class=ShrineGroupSeeder` で入る
 - `features.conditions` は、本体の `/api/shrines` と同じ形式（`worry` / `area` / `k` / `q`）の検索条件です。特集に並べる神社は、この条件で自動で決まります
 
 ## ローカルでの起動

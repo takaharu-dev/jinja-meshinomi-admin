@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             MasterSeeder::class,
+            ShrineGroupSeeder::class,
             ShrineSeeder::class,
             FeatureSeeder::class,
         ]);
