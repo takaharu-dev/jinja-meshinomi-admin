@@ -53,10 +53,10 @@ class OptimizePhotos extends Command
                     throw new RuntimeException('ファイルが見つかりません');
                 }
 
-                $new = $optimizer->store($contents);
+                ['path' => $new, 'width' => $width, 'height' => $height] = $optimizer->storeWithSize($contents);
                 // 先に新しいパスを DB に入れてから古いファイルを消す（途中で止まっても写真が消えないように）。
                 // saveQuietly：モデルのイベントを動かさない
-                $photo->forceFill(['path' => $new])->saveQuietly();
+                $photo->forceFill(['path' => $new, 'width' => $width, 'height' => $height])->saveQuietly();
                 if ($deleteOriginals) {
                     $disk->delete($old);
                 }

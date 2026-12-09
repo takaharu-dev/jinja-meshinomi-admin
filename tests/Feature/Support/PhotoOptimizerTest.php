@@ -105,3 +105,28 @@ it('s3（R2）にはキャッシュの指定を付けて保存する', function 
 
     (new PhotoOptimizer)->store(fakeJpeg(100, 100));
 });
+
+it('幅を縮めた写真（-w480・-w960）も一緒に保存し、幅・高さを返す', function () {
+    $saved = (new PhotoOptimizer)->storeWithSize(fakeJpeg(3200, 2400));
+
+    expect([$saved['width'], $saved['height']])->toBe([PhotoOptimizer::MAX_EDGE, 1200]);
+    foreach ([480 => 360, 960 => 720] as $w => $h) {
+        $variant = PhotoOptimizer::variantPath($saved['path'], $w);
+        Storage::disk('public')->assertExists($variant);
+        $info = getimagesizefromstring(Photo::disk()->get($variant));
+        expect([$info['mime'], $info[0], $info[1]])->toBe(['image/webp', $w, $h]);
+    }
+});
+
+it('元の写真より大きい幅の写真は作らない', function () {
+    $saved = (new PhotoOptimizer)->storeWithSize(fakeJpeg(800, 600));
+
+    Storage::disk('public')->assertExists(PhotoOptimizer::variantPath($saved['path'], 480));
+    Storage::disk('public')->assertMissing(PhotoOptimizer::variantPath($saved['path'], 960));
+    expect(PhotoOptimizer::variantWidthsFor(800))->toBe([480])
+        ->and(PhotoOptimizer::variantWidthsFor(480))->toBe([]);
+});
+
+it('縮めた写真のパスは .webp を -w{幅}.webp にしたもの', function () {
+    expect(PhotoOptimizer::variantPath('photos/abc.webp', 480))->toBe('photos/abc-w480.webp');
+});
