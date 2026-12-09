@@ -146,7 +146,23 @@ describe('作成・編集', function () {
         '名前が空' => [['name' => ''], ['name' => 'required']],
         'エリアが空' => [['area_id' => null], ['area_id' => 'required']],
         '人気度がマイナス' => [['popularity' => -1], ['popularity' => 'min']],
+        '公式サイトが URL でない' => [['official_url' => 'atago-jinja.com'], ['official_url' => 'url']],
+        '公式サイトが http(s) でない' => [['official_url' => 'ftp://atago-jinja.com/'], ['official_url' => 'starts_with']],
     ]);
+
+    it('公式サイトの URL を保存できる。空なら null になる', function () {
+        Livewire::test(CreateShrine::class)
+            ->fillForm(validShrineInput(['official_url' => 'https://www.atago-jinja.com/']))
+            ->call('create')
+            ->assertHasNoFormErrors();
+        expect(Shrine::firstWhere('slug', 'atago')->official_url)->toBe('https://www.atago-jinja.com/');
+
+        Livewire::test(CreateShrine::class)
+            ->fillForm(validShrineInput(['slug' => 'hie', 'official_url' => '']))
+            ->call('create')
+            ->assertHasNoFormErrors();
+        expect(Shrine::firstWhere('slug', 'hie')->official_url)->toBeNull();
+    });
 
     it('エリアが違えば同じスラッグで作れる', function () {
         Shrine::factory()->create(['slug' => 'hikawa-jinja']);

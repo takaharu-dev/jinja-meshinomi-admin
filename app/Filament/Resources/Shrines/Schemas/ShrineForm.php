@@ -58,6 +58,14 @@ class ShrineForm
                             ->required()
                             ->maxLength(255)
                             ->columnSpanFull(),
+                        TextInput::make('official_url')
+                            ->label('公式サイト')
+                            ->placeholder('https://www.atago-jinja.com/')
+                            ->helperText('神社の公式サイトの URL。詳細ページにリンクを出す。分からなければ空のまま')
+                            ->url()
+                            ->rule('starts_with:https://,http://')
+                            ->maxLength(2048)
+                            ->columnSpanFull(),
                     ]),
                 Section::make('紹介文')
                     ->description('一覧と詳細ページに出る文章')

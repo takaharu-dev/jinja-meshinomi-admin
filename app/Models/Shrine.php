@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
  * 神社。
  */
 #[Fillable([
-    'slug', 'name', 'kana', 'area_id', 'catch', 'benefit', 'address', 'highlight',
+    'slug', 'name', 'kana', 'area_id', 'catch', 'benefit', 'address', 'official_url', 'highlight',
     'after_visit', 'popularity', 'has_goshuin', 'is_published',
 ])]
 class Shrine extends Model
