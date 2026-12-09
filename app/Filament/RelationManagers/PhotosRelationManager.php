@@ -54,8 +54,8 @@ class PhotosRelationManager extends RelationManager
                 ->saveUploadedFileUsing(
                     fn (TemporaryUploadedFile $file): string => app(PhotoOptimizer::class)->store($file->get()),
                 )
-                // 差し替えたときに古いファイルが残らないようにする
-                ->deleteUploadedFileUsing(fn (string $file) => Photo::disk()->delete($file))
+                // 差し替えたときに古いファイル（幅を縮めた写真も）が残らないようにする
+                ->deleteUploadedFileUsing(fn (string $file) => Photo::disk()->delete((new Photo(['path' => $file]))->allPaths()))
                 ->required()
                 ->columnSpanFull(),
             TextInput::make('caption')

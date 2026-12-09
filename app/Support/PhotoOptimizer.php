@@ -15,6 +15,10 @@ use RuntimeException;
  *
  * スマホの写真をそのまま上げると数MB〜十数MBになり、サイトの表示が重くなる。
  * サイトで出すのは大きくても幅1000ピクセル前後なので、長い辺を MAX_EDGE まで縮める。
+ *
+ * 一覧のサムネイルやスマホでは 1600 ピクセルでも大きすぎるので、幅を VARIANT_WIDTHS に縮めた写真も
+ * 「元のパスの .webp を -w{幅}.webp にしたパス」に保存する（例：photos/abc.webp → photos/abc-w480.webp）。
+ * 公開サイトは写真の幅（photos.width）を見て、それより小さい幅の写真を srcset で使う。
  */
 final class PhotoOptimizer
 {
@@ -23,6 +27,14 @@ final class PhotoOptimizer
 
     /** WebP の画質（0〜100）。写真なら 80 で見た目はほぼ変わらない */
     public const int QUALITY = 80;
+
+    /**
+     * 縮めた写真の幅（ピクセル）。元の写真の幅より小さいものだけ作る。
+     * 480：スマホの一覧のサムネイル、960：スマホの詳細ページ・PC の一覧
+     *
+     * @var list<int>
+     */
+    public const array VARIANT_WIDTHS = [480, 960];
 
     /**
      * 保存する写真に付けるキャッシュの指定。
@@ -35,16 +47,72 @@ final class PhotoOptimizer
 
     /**
      * 画像の中身を縮めて WebP にし、写真のディスク（config/admin.php の photos）に保存してパスを返す。
+     * 幅を縮めた写真（VARIANT_WIDTHS）も一緒に保存する。
      */
     public function store(string $contents): string
     {
+        return $this->storeWithSize($contents)['path'];
+    }
+
+    /**
+     * store と同じ。保存した写真の幅・高さも返す（photos.width・height に入れる）。
+     *
+     * @return array{path: string, width: int, height: int}
+     */
+    public function storeWithSize(string $contents): array
+    {
         $path = config('admin.photos.directory').'/'.Str::random(40).'.webp';
+        $image = $this->decode($contents);
+        $image = $this->resize($this->orient($image, $contents), self::MAX_EDGE);
 
-        if (! Photo::disk()->put($path, $this->toWebp($contents), self::writeOptions())) {
-            throw new RuntimeException("写真を保存できませんでした: {$path}");
-        }
+        $this->put($path, $this->encode($image));
+        $this->storeVariants($path, $image);
 
-        return $path;
+        return ['path' => $path, 'width' => imagesx($image), 'height' => imagesy($image)];
+    }
+
+    /**
+     * もう保存してある WebP（$path）から、幅を縮めた写真を作り直して保存する。写真の幅・高さを返す。
+     * 前からある写真に、縮めた写真を足すときに使う（photos:variants）。
+     *
+     * @return array{width: int, height: int}
+     */
+    public function storeVariantsFor(string $path, string $contents): array
+    {
+        $image = $this->decode($contents);
+        $this->storeVariants($path, $image);
+
+        return ['width' => imagesx($image), 'height' => imagesy($image)];
+    }
+
+    /**
+     * 幅を縮めた写真のパス（例：photos/abc.webp, 480 → photos/abc-w480.webp）。
+     */
+    public static function variantPath(string $path, int $width): string
+    {
+        return preg_replace('/\.webp$/', '', $path)."-w{$width}.webp";
+    }
+
+    /**
+     * 幅 $width の写真に対して作る、縮めた写真の幅。
+     *
+     * @return list<int>
+     */
+    public static function variantWidthsFor(int $width): array
+    {
+        return array_values(array_filter(self::VARIANT_WIDTHS, fn (int $w) => $w < $width));
+    }
+
+    /**
+     * 写真の幅・高さ。画像として読めなければ null。
+     *
+     * @return array{width: int, height: int}|null
+     */
+    public static function sizeOf(string $contents): ?array
+    {
+        $info = @getimagesizefromstring($contents);
+
+        return $info === false ? null : ['width' => $info[0], 'height' => $info[1]];
     }
 
     /**
@@ -66,6 +134,13 @@ final class PhotoOptimizer
      */
     public function toWebp(string $contents): string
     {
+        $image = $this->decode($contents);
+
+        return $this->encode($this->resize($this->orient($image, $contents), self::MAX_EDGE));
+    }
+
+    private function decode(string $contents): GdImage
+    {
         $this->raiseMemoryLimit();
 
         $image = @imagecreatefromstring($contents);
@@ -73,8 +148,11 @@ final class PhotoOptimizer
             throw new InvalidArgumentException('画像として読み込めませんでした');
         }
 
-        $image = $this->resize($this->orient($image, $contents));
+        return $image;
+    }
 
+    private function encode(GdImage $image): string
+    {
         ob_start();
         $ok = imagewebp($image, null, self::QUALITY);
         $webp = (string) ob_get_clean();
@@ -84,6 +162,24 @@ final class PhotoOptimizer
         }
 
         return $webp;
+    }
+
+    private function put(string $path, string $webp): void
+    {
+        if (! Photo::disk()->put($path, $webp, self::writeOptions())) {
+            throw new RuntimeException("写真を保存できませんでした: {$path}");
+        }
+    }
+
+    /** 幅を縮めた写真を保存する（元の写真より小さい幅だけ） */
+    private function storeVariants(string $path, GdImage $image): void
+    {
+        $width = imagesx($image);
+        $height = imagesy($image);
+        foreach (self::variantWidthsFor($width) as $w) {
+            $h = max(1, (int) round($height * $w / $width));
+            $this->put(self::variantPath($path, $w), $this->encode($this->scale($image, $w, $h)));
+        }
     }
 
     /**
@@ -124,18 +220,24 @@ final class PhotoOptimizer
         return $image;
     }
 
-    private function resize(GdImage $image): GdImage
+    /** 長い辺が $maxEdge を超えていれば縮める */
+    private function resize(GdImage $image, int $maxEdge): GdImage
     {
         $width = imagesx($image);
         $height = imagesy($image);
-        $scale = self::MAX_EDGE / max($width, $height);
+        $scale = $maxEdge / max($width, $height);
 
         if ($scale >= 1) {
             return $image;
         }
 
-        $newWidth = max(1, (int) round($width * $scale));
-        $newHeight = max(1, (int) round($height * $scale));
+        return $this->scale($image, max(1, (int) round($width * $scale)), max(1, (int) round($height * $scale)));
+    }
+
+    private function scale(GdImage $image, int $newWidth, int $newHeight): GdImage
+    {
+        $width = imagesx($image);
+        $height = imagesy($image);
 
         $resized = imagecreatetruecolor($newWidth, $newHeight);
         // PNG の透明な部分を残す
