@@ -9,9 +9,6 @@ namespace App\Filament\Support;
  */
 final class NavigationGroups
 {
-    /** 登録画面への近道 */
-    public const string REGISTER = '＋ 登録する';
-
     /** 一覧画面 */
     public const string LISTS = '一覧を見る';
 

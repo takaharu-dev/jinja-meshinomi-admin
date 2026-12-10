@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
-use App\Filament\Resources\Shops\ShopResource;
-use App\Filament\Resources\Shrines\ShrineResource;
-use App\Filament\Resources\VisitLogs\VisitLogResource;
 use App\Filament\Support\NavigationGroups;
-use App\Filament\Widgets\GuideWidget;
+use App\Filament\Widgets\ContentStatsWidget;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -17,11 +14,9 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
@@ -55,13 +50,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->font('Noto Sans JP', provider: GoogleFontProvider::class)
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.cream-background'))
-            ->navigationGroups([NavigationGroups::REGISTER, NavigationGroups::LISTS, NavigationGroups::SETTINGS])
-            // よく使う登録画面への近道。一覧を開かなくても、メニューから直接登録できる
-            ->navigationItems([
-                self::registerLink('神社を登録', ShrineResource::class, 1),
-                self::registerLink('参拝記録を書く', VisitLogResource::class, 2),
-                self::registerLink('お店を登録', ShopResource::class, 3),
-            ])
+            ->navigationGroups([NavigationGroups::LISTS, NavigationGroups::SETTINGS])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
@@ -69,7 +58,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
-                GuideWidget::class,
+                ContentStatsWidget::class,
                 AccountWidget::class,
             ])
             ->middleware([
@@ -120,20 +109,6 @@ class AdminPanelProvider extends PanelProvider
                     return false;
                 }
             }));
-    }
-
-    /**
-     * メニューの「＋ 登録する」に並べる、登録画面への近道。
-     *
-     * @param  class-string<resource>  $resource
-     */
-    private static function registerLink(string $label, string $resource, int $sort): NavigationItem
-    {
-        return NavigationItem::make($label)
-            ->group(NavigationGroups::REGISTER)
-            ->sort($sort)
-            ->url(fn (): string => $resource::getUrl('create'))
-            ->isActiveWhen(fn (): bool => request()->routeIs($resource::getRouteBaseName().'.create'));
     }
 
     /**
