@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Filament\Resources\AreaGroups\Pages\CreateAreaGroup;
-use App\Filament\Resources\AreaGroups\Pages\ListAreaGroups;
 use App\Filament\Resources\Areas\Pages\CreateArea;
 use App\Filament\Resources\Areas\Pages\ListAreas;
 use App\Filament\Resources\Prefectures\Pages\ListPrefectures;
@@ -13,7 +11,6 @@ use App\Filament\Resources\Worries\Pages\CreateWorry;
 use App\Filament\Resources\Worries\Pages\EditWorry;
 use App\Filament\Resources\Worries\Pages\ListWorries;
 use App\Models\Area;
-use App\Models\AreaGroup;
 use App\Models\Prefecture;
 use App\Models\Shrine;
 use App\Models\Station;
@@ -115,51 +112,31 @@ describe('悩み', function () {
     });
 });
 
-describe('エリアグループ・エリア', function () {
-    it('エリアグループを作れる', function () {
-        Livewire::test(CreateAreaGroup::class)
-            ->fillForm(['name' => '都心', 'sort_order' => 1])
-            ->call('create')
-            ->assertHasNoFormErrors();
-
-        expect(AreaGroup::where('name', '都心')->exists())->toBeTrue();
-    });
-
-    it('エリアが残っているエリアグループは消せない', function () {
-        $area = Area::factory()->create();
-
-        Livewire::test(ListAreaGroups::class)
-            ->callTableAction(DeleteAction::class, $area->group)
-            ->assertNotified('ほかのデータで使われているため、削除できません');
-    });
-
-    it('エリアを都道府県・エリアグループ付きで作れる', function () {
-        $group = AreaGroup::factory()->create();
+describe('エリア', function () {
+    it('エリアを都道府県付きで作れる', function () {
         $tokyo = Prefecture::factory()->create();
 
         Livewire::test(CreateArea::class)
-            ->fillForm(['prefecture_id' => $tokyo->id, 'label' => '港区', 'slug' => 'minato', 'area_group_id' => $group->id, 'sort_order' => 3])
+            ->fillForm(['prefecture_id' => $tokyo->id, 'label' => '港区', 'slug' => 'minato', 'sort_order' => 3])
             ->call('create')
             ->assertHasNoFormErrors();
 
         $area = Area::firstWhere('slug', 'minato');
-        expect($area->group->is($group))->toBeTrue()
-            ->and($area->prefecture->is($tokyo))->toBeTrue();
+        expect($area->prefecture->is($tokyo))->toBeTrue();
     });
 
     it('エリアのスラッグは、同じ都道府県の中でだけ重複を調べる', function () {
         $tokyo = Prefecture::factory()->create();
         $kanagawa = Prefecture::factory()->create();
         Area::factory()->create(['slug' => 'midori', 'prefecture_id' => $tokyo->id]);
-        $group = AreaGroup::factory()->create();
 
         Livewire::test(CreateArea::class)
-            ->fillForm(['prefecture_id' => $tokyo->id, 'label' => '緑区', 'slug' => 'midori', 'area_group_id' => $group->id])
+            ->fillForm(['prefecture_id' => $tokyo->id, 'label' => '緑区', 'slug' => 'midori'])
             ->call('create')
             ->assertHasFormErrors(['slug' => 'unique']);
 
         Livewire::test(CreateArea::class)
-            ->fillForm(['prefecture_id' => $kanagawa->id, 'label' => '緑区', 'slug' => 'midori', 'area_group_id' => $group->id])
+            ->fillForm(['prefecture_id' => $kanagawa->id, 'label' => '緑区', 'slug' => 'midori'])
             ->call('create')
             ->assertHasNoFormErrors();
     });
@@ -172,16 +149,6 @@ describe('エリアグループ・エリア', function () {
             ->assertSeeHtml('href="https://jinja-meshinomi.com/kyoto"');
         Livewire::test(ListAreas::class)
             ->assertSeeHtml('href="https://jinja-meshinomi.com/kyoto/kamigyo"');
-    });
-
-    it('エリアをエリアグループで絞り込める', function () {
-        $toshin = Area::factory()->create();
-        $shitamachi = Area::factory()->create();
-
-        Livewire::test(ListAreas::class)
-            ->filterTable('area_group_id', $toshin->area_group_id)
-            ->assertCanSeeTableRecords([$toshin])
-            ->assertCanNotSeeTableRecords([$shitamachi]);
     });
 });
 
@@ -214,5 +181,5 @@ describe('駅', function () {
 it('管理画面のメニューにマスタが「設定」として日本語で並ぶ', function () {
     $this->get('/admin')
         ->assertOk()
-        ->assertSeeInOrder(['設定（ふだんは触らない）', '悩み', 'エリアグループ', 'エリア', '駅']);
+        ->assertSeeInOrder(['設定（ふだんは触らない）', '悩み', '都道府県', 'エリア', '駅']);
 });

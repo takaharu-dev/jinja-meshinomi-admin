@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * エリア（港区、武蔵野市、鎌倉市 など。市区町村の単位）。URL の2段目（/tokyo/minato/…）になる。
  */
-#[Fillable(['prefecture_id', 'slug', 'label', 'area_group_id', 'sort_order'])]
+#[Fillable(['prefecture_id', 'slug', 'label', 'sort_order'])]
 class Area extends Model
 {
     /** @use HasFactory<AreaFactory> */
@@ -64,14 +64,6 @@ class Area extends Model
     public function publicUrl(): string
     {
         return config('admin.site_url').$this->publicPath();
-    }
-
-    /**
-     * @return BelongsTo<AreaGroup, $this>
-     */
-    public function group(): BelongsTo
-    {
-        return $this->belongsTo(AreaGroup::class, 'area_group_id');
     }
 
     /**

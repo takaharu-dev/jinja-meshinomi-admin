@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Filament\Widgets;
 
-use App\Filament\Resources\AreaGroups\AreaGroupResource;
 use App\Filament\Resources\Areas\AreaResource;
 use App\Filament\Resources\Deities\DeityResource;
 use App\Filament\Resources\Features\FeatureResource;
@@ -41,7 +40,6 @@ class GuideWidget extends Widget
                 'description' => '神社を登録するときに選ぶ項目です。足りないものがあれば追加します。',
                 'resources' => [
                     $this->card(WorryResource::class, '「仕事・出世」など、神社を探すときの悩み'),
-                    $this->card(AreaGroupResource::class, '「都心」など、エリアをまとめる見出し'),
                     $this->card(AreaResource::class, '「港区」など、神社がある地域'),
                     $this->card(StationResource::class, '神社の最寄り駅'),
                     $this->card(DeityResource::class, '「天照大御神」など、神社に祀られている神様。神社の画面からその場で作ることもできる'),

@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Models\Area;
-use App\Models\AreaGroup;
 use App\Models\Feature;
 use App\Models\Prefecture;
 use App\Models\Shop;
@@ -21,13 +20,11 @@ it('本体の直書きデータが入る', function () {
     $this->seed(DatabaseSeeder::class);
 
     expect(Worry::count())->toBe(8)
-        ->and(AreaGroup::count())->toBe(4)
         ->and(Area::count())->toBe(12)
         ->and(Shrine::count())->toBe(8)
         ->and(Feature::count())->toBe(4)
         ->and(Worry::firstWhere('slug', 'career')->scenes)->toHaveCount(3)
         ->and(Prefecture::count())->toBe(1)
-        ->and(Area::firstWhere('slug', 'minato')->group->name)->toBe('都心')
         ->and(Area::firstWhere('slug', 'minato')->prefecture->slug)->toBe('tokyo');
 });
 

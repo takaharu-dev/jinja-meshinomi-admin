@@ -17,7 +17,7 @@ class AreasTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['prefecture', 'group']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('prefecture'))
             ->columns([
                 TextColumn::make('sort_order')->label('並び順')->sortable(),
                 TextColumn::make('prefecture.label')->label('都道府県'),
@@ -28,7 +28,6 @@ class AreasTable
                     ->state(fn (Area $record): string => $record->publicUrl())
                     ->url(fn (Area $record): string => $record->publicUrl(), shouldOpenInNewTab: true)
                     ->color('primary'),
-                TextColumn::make('group.name')->label('エリアグループ'),
                 TextColumn::make('stations_count')->counts('stations')->label('駅'),
                 TextColumn::make('shrines_count')->counts('shrines')->label('神社'),
             ])
@@ -38,10 +37,6 @@ class AreasTable
                 SelectFilter::make('prefecture_id')
                     ->label('都道府県')
                     ->relationship('prefecture', 'label', fn ($query) => $query->ordered())
-                    ->preload(),
-                SelectFilter::make('area_group_id')
-                    ->label('エリアグループ')
-                    ->relationship('group', 'name', fn ($query) => $query->ordered())
                     ->preload(),
             ])
             ->recordActions([
