@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use App\Filament\Resources\Shrines\Pages\CreateShrine;
 use App\Filament\Resources\Shrines\Pages\ListShrines;
-use App\Filament\Widgets\GuideWidget;
+use App\Filament\Widgets\ContentStatsWidget;
 use App\Models\Photo;
+use App\Models\Shop;
 use App\Models\Shrine;
+use App\Models\ShrineSake;
 use App\Models\User;
 use Filament\Actions\CreateAction;
 use Livewire\Livewire;
@@ -15,14 +17,15 @@ beforeEach(function () {
     $this->actingAs(User::factory()->create());
 });
 
-it('メニューが「登録する」「一覧を見る」「設定」の順に並び、登録画面への近道がある', function () {
+it('メニューが「一覧を見る」「設定」の順に並び、「＋ 登録する」はない', function () {
     $this->get('/admin')
         ->assertOk()
         ->assertSeeInOrder([
-            '＋ 登録する', '神社を登録', '参拝記録を書く', 'お店を登録',
             '一覧を見る', '神社', '参拝記録', 'お店', '特集',
             '設定（ふだんは触らない）',
-        ]);
+        ])
+        ->assertDontSee('＋ 登録する')
+        ->assertDontSee('参拝記録を書く');
 });
 
 it('メニューの近道から神社の登録画面が開き、見出しは「神社を登録」', function () {
@@ -69,14 +72,21 @@ it('神社を作ると、タブで紐づけと写真を追加することを通�
         ->assertNotified();
 });
 
-it('ダッシュボードの使い方に、各画面の件数と入り口が出る', function () {
-    Shrine::factory()->count(2)->published()->create();
+it('ダッシュボードに、神社・悩み・祭神・お店・日本酒などの数が出る', function () {
+    $shrines = Shrine::factory()->count(2)->published()->create();
     Shrine::factory()->create();
+    ShrineSake::factory()->create(['shrine_id' => $shrines[0]->id, 'recommended_brand' => '澤乃井', 'has_omiki' => true]);
+    ShrineSake::factory()->create(['shrine_id' => $shrines[1]->id, 'recommended_brand' => '澤乃井', 'has_omiki' => false]);
+    Shop::factory()->create(['has_sake' => true]);
+    Shop::factory()->create(['has_sake' => false]);
 
-    Livewire::test(GuideWidget::class)
-        ->assertSee('使い方')
-        ->assertSee('3件（公開 2）')
-        ->assertSee('一覧を見る')
-        ->assertSee('登録する')
-        ->assertSee(route('filament.admin.resources.shrines.create'), escape: false);
+    Livewire::test(ContentStatsWidget::class)
+        ->assertSee('登録の状況')
+        ->assertSee('3社')
+        ->assertSee('公開中 2社 ／ 非公開 1社')
+        ->assertSee('2軒')
+        ->assertSee('日本酒が飲めるお店 1軒')
+        ->assertSee('1銘柄')
+        ->assertSee('御神酒のある神社 1社')
+        ->assertSee(route('filament.admin.resources.shrines.index'), escape: false);
 });
