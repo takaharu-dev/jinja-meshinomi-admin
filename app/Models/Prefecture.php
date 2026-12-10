@@ -21,6 +21,22 @@ class Prefecture extends Model
     use HasFactory, HasSortOrder;
 
     /**
+     * 本体の都道府県の一覧ページの URL のパス（例：/kyoto）。
+     */
+    public function publicPath(): string
+    {
+        return '/'.$this->slug;
+    }
+
+    /**
+     * 本体の都道府県の一覧ページの URL（例：https://jinja-meshinomi.com/kyoto）。
+     */
+    public function publicUrl(): string
+    {
+        return config('admin.site_url').$this->publicPath();
+    }
+
+    /**
      * @return HasMany<Area, $this>
      */
     public function areas(): HasMany

@@ -6,6 +6,7 @@ use App\Filament\Resources\AreaGroups\Pages\CreateAreaGroup;
 use App\Filament\Resources\AreaGroups\Pages\ListAreaGroups;
 use App\Filament\Resources\Areas\Pages\CreateArea;
 use App\Filament\Resources\Areas\Pages\ListAreas;
+use App\Filament\Resources\Prefectures\Pages\ListPrefectures;
 use App\Filament\Resources\Stations\Pages\CreateStation;
 use App\Filament\Resources\Stations\Pages\ListStations;
 use App\Filament\Resources\Worries\Pages\CreateWorry;
@@ -161,6 +162,16 @@ describe('エリアグループ・エリア', function () {
             ->fillForm(['prefecture_id' => $kanagawa->id, 'label' => '緑区', 'slug' => 'midori', 'area_group_id' => $group->id])
             ->call('create')
             ->assertHasNoFormErrors();
+    });
+
+    it('都道府県・エリアの一覧に、本体のページへのリンクが出る', function () {
+        $kyoto = Prefecture::factory()->create(['slug' => 'kyoto', 'label' => '京都府']);
+        Area::factory()->create(['slug' => 'kyoto-kamigyo', 'label' => '上京区', 'prefecture_id' => $kyoto->id]);
+
+        Livewire::test(ListPrefectures::class)
+            ->assertSeeHtml('href="https://jinja-meshinomi.com/kyoto"');
+        Livewire::test(ListAreas::class)
+            ->assertSeeHtml('href="https://jinja-meshinomi.com/kyoto/kamigyo"');
     });
 
     it('エリアをエリアグループで絞り込める', function () {

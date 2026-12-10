@@ -53,7 +53,7 @@ class Shrine extends Model
      */
     public function publicPath(): string
     {
-        return '/'.$this->area->prefecture->slug.'/'.$this->area->slug.'/'.$this->slug;
+        return $this->area->publicPath().'/'.$this->slug;
     }
 
     /**
