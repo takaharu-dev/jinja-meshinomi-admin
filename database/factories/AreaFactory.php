@@ -19,7 +19,6 @@ class AreaFactory extends Factory
             'prefecture_id' => Prefecture::factory(),
             'slug' => fake()->unique()->slug(2),
             'label' => fake()->unique()->city(),
-            'sort_order' => 0,
         ];
     }
 }

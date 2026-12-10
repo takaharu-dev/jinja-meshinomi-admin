@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * 市区町村（港区、武蔵野市、鎌倉市 など。管理画面・本体の「エリア」）。URL の2段目（/tokyo/minato/…）になる。
  * 市区町村コードの順に並べる。
  */
-#[Fillable(['prefecture_id', 'code', 'slug', 'label', 'sort_order'])]
+#[Fillable(['prefecture_id', 'code', 'slug', 'label'])]
 class Area extends Model
 {
     /** @use HasFactory<AreaFactory> */

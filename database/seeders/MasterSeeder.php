@@ -92,17 +92,15 @@ class MasterSeeder extends Seeder
 
     private function seedAreas(): void
     {
-        $order = 0;
         foreach (self::PREFECTURES as $slug => $label) {
-            Prefecture::query()->updateOrCreate(['slug' => $slug], ['label' => $label, 'sort_order' => $order++]);
+            Prefecture::query()->updateOrCreate(['slug' => $slug], ['label' => $label]);
         }
         $tokyo = Prefecture::query()->where('slug', 'tokyo')->sole();
 
-        $areaOrder = 0;
         foreach (self::AREAS as $slug => [$label, $code]) {
             Area::query()->updateOrCreate(
                 ['prefecture_id' => $tokyo->id, 'slug' => $slug],
-                ['label' => $label, 'code' => $code, 'sort_order' => $areaOrder++],
+                ['label' => $label, 'code' => $code],
             );
         }
     }
