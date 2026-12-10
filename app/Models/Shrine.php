@@ -57,6 +57,14 @@ class Shrine extends Model
     }
 
     /**
+     * 本体で公開したときの URL（例：https://jinja-meshinomi.com/tokyo/minato/atago-jinja）。
+     */
+    public function publicUrl(): string
+    {
+        return config('admin.site_url').$this->publicPath();
+    }
+
+    /**
      * @return BelongsTo<Area, $this>
      */
     public function area(): BelongsTo
