@@ -7,11 +7,16 @@ namespace App\Filament\Resources\Shrines\Schemas;
 use App\Filament\Forms\SlugInput;
 use App\Models\Area;
 use App\Models\Shrine;
+use App\Support\Geocoder;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 
 class ShrineForm
@@ -66,6 +71,23 @@ class ShrineForm
                             ->rule('starts_with:https://,http://')
                             ->maxLength(2048)
                             ->columnSpanFull(),
+                        TextInput::make('latitude')
+                            ->label('緯度')
+                            ->placeholder('35.664918')
+                            ->helperText('詳細ページに地図を埋め込むのに使う。右のボタンで住所から入れられる。ずれていたら Google マップで右クリックして出る数字を貼る')
+                            ->numeric()
+                            ->minValue(-90)
+                            ->maxValue(90)
+                            ->requiredWith('longitude')
+                            ->suffixAction(self::locateFromAddressAction()),
+                        TextInput::make('longitude')
+                            ->label('経度')
+                            ->placeholder('139.748543')
+                            ->helperText('空にすると、地図の代わりに「Googleマップで開く」の枠を出す')
+                            ->numeric()
+                            ->minValue(-180)
+                            ->maxValue(180)
+                            ->requiredWith('latitude'),
                     ]),
                 Section::make('紹介文')
                     ->description('一覧と詳細ページに出る文章')
@@ -117,5 +139,38 @@ class ShrineForm
                             ->required(),
                     ]),
             ]);
+    }
+
+    /**
+     * 住所欄の住所から緯度・経度を調べて入れるボタン（国土地理院の住所検索 API）。
+     */
+    private static function locateFromAddressAction(): Action
+    {
+        return Action::make('locateFromAddress')
+            ->label('住所から取得')
+            ->icon('heroicon-m-map-pin')
+            ->action(function (Get $get, Set $set, Geocoder $geocoder): void {
+                $address = (string) $get('address');
+                if (trim($address) === '') {
+                    Notification::make()->title('先に住所を入れてください')->warning()->send();
+
+                    return;
+                }
+
+                $location = $geocoder->locate($address);
+                if ($location === null) {
+                    Notification::make()
+                        ->title('住所から見つかりませんでした')
+                        ->body('Google マップで神社を右クリックして出る数字を貼ってください')
+                        ->warning()
+                        ->send();
+
+                    return;
+                }
+
+                $set('latitude', $location['latitude']);
+                $set('longitude', $location['longitude']);
+                Notification::make()->title('緯度・経度を入れました（保存すると反映されます）')->success()->send();
+            });
     }
 }
