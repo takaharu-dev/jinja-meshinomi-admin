@@ -117,7 +117,7 @@ describe('市区町村', function () {
         $tokyo = Prefecture::factory()->create();
 
         Livewire::test(CreateArea::class)
-            ->fillForm(['prefecture_id' => $tokyo->id, 'label' => '港区', 'slug' => 'minato', 'sort_order' => 3])
+            ->fillForm(['prefecture_id' => $tokyo->id, 'label' => '港区', 'slug' => 'minato'])
             ->call('create')
             ->assertHasNoFormErrors();
 

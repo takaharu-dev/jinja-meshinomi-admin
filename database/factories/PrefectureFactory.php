@@ -20,7 +20,6 @@ class PrefectureFactory extends Factory
         return [
             'slug' => fake()->unique()->slug(1),
             'label' => fake()->unique()->prefecture(),
-            'sort_order' => 0,
         ];
     }
 }

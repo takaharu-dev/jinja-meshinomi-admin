@@ -167,7 +167,6 @@ erDiagram
         char code UK
         string slug UK
         string label
-        int sort_order
     }
     stations {
         string name
@@ -261,7 +260,7 @@ erDiagram
 - 祭神（`deities`）は `shrine_deity.sort_order` の先頭を主祭神として本体に出す。同じ神様は複数の神社で使い回す
 - 祭神には本体の祭神ページに出す紹介（`summary`・`aliases`・`description`・`myth`）、ご利益（`deity_worry`）、写真を持てる。どれも空ならページに出さない
 - 祭神の `slug` は本体の祭神ページ（`/deities/{slug}`）の URL。空のまま保存すると読みがなからローマ字で作る（`app/Support/KanaRomaji.php`）。slug が空の祭神は `artisan deities:fill-slugs` でまとめて埋められる
-- 都道府県・市区町村（`prefectures`・`areas`。画面では「市区町村」、本体では「エリア」）は、全国地方公共団体コード（`code`。都道府県は2桁、市区町村は5桁）の順に並べる。都道府県のコードは表示名から自動で入る。市区町村のコードは `make area-codes`（`artisan areas:fill-codes`）で、国土地理院の住所検索・逆ジオコーディング API から入れられる。分からなかったものは画面で手入力する。`sort_order` は本体がコード順に移ったら消す予定
+- 都道府県・市区町村（`prefectures`・`areas`。画面では「市区町村」、本体では「エリア」）は、全国地方公共団体コード（`code`。都道府県は2桁、市区町村は5桁）の順に並べる。都道府県のコードは表示名から自動で入る。市区町村のコードは `make area-codes`（`artisan areas:fill-codes`）で、国土地理院の住所検索・逆ジオコーディング API から入れられる。分からなかったものは画面で手入力する
 - 神社の `latitude`・`longitude` は本体の詳細ページに地図を埋め込むのに使う（空なら地図の代わりに「Googleマップで開く」の枠）。編集画面の「住所から取得」か、`artisan shrines:geocode` で空の神社をまとめて、住所から入れられる（国土地理院の住所検索 API。キー不要）。`--dry-run` で確認だけ、`--all` で入っている神社も調べ直す
 - くくり（`shrine_groups`）は、あとで本体にくくり別の一覧ページを作れるよう `slug` を持つ。よく使うものは `artisan db:seed --class=ShrineGroupSeeder` で入る
 - `features.conditions` は、本体の `/api/shrines` と同じ形式（`worry` / `area` / `k` / `q`）の検索条件です。特集に並べる神社は、この条件で自動で決まります

@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * 都道府県（東京都、神奈川県 など）。URL の1段目（/tokyo/…）になる。都道府県コードの順に並べる。
  */
-#[Fillable(['code', 'slug', 'label', 'sort_order'])]
+#[Fillable(['code', 'slug', 'label'])]
 class Prefecture extends Model
 {
     /** @use HasFactory<PrefectureFactory> */
