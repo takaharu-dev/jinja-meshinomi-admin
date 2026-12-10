@@ -168,6 +168,24 @@ it('公開したときの URL のパスは /{都道府県}/{市区町村}/{神�
     expect($shrine->publicPath())->toBe('/tokyo/minato/atago-jinja');
 });
 
+it('市区町村の URL は、スラッグの頭の「都道府県-」を外す（本体と同じ決まり）', function () {
+    $kyoto = Prefecture::factory()->create(['slug' => 'kyoto']);
+    $oita = Prefecture::factory()->create(['slug' => 'oita']);
+    $kamigyo = Area::factory()->create(['slug' => 'kyoto-kamigyo', 'prefecture_id' => $kyoto->id]);
+    $oitaCity = Area::factory()->create(['slug' => 'oita-city', 'prefecture_id' => $oita->id]);
+    // 外すと同じ都道府県の別のエリア（kita）と同じになるので外さない
+    Area::factory()->create(['slug' => 'kita', 'prefecture_id' => $kyoto->id]);
+    $kyotoKita = Area::factory()->create(['slug' => 'kyoto-kita', 'prefecture_id' => $kyoto->id]);
+    $goo = Shrine::factory()->create(['slug' => 'goo-jinja', 'area_id' => $kamigyo->id]);
+
+    expect($kamigyo->publicPath())->toBe('/kyoto/kamigyo')
+        ->and($oitaCity->publicPath())->toBe('/oita/oita-city')
+        ->and($kyotoKita->publicPath())->toBe('/kyoto/kyoto-kita')
+        ->and($goo->publicPath())->toBe('/kyoto/kamigyo/goo-jinja')
+        ->and($kyoto->publicUrl())->toBe('https://jinja-meshinomi.com/kyoto')
+        ->and($kamigyo->publicUrl())->toBe('https://jinja-meshinomi.com/kyoto/kamigyo');
+});
+
 it('同じエリアの中では slug は重複できず、エリアが違えば同じ slug を使える', function () {
     $kawagoe = Area::factory()->create();
     $omiya = Area::factory()->create();
