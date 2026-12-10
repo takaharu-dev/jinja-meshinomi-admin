@@ -16,12 +16,14 @@ use App\Models\Station;
 use App\Models\User;
 use App\Models\VisitLog;
 use App\Models\Worry;
+use App\Support\Geocoder;
 use Filament\Actions\AttachAction;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DetachAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -148,6 +150,8 @@ describe('作成・編集', function () {
         '人気度がマイナス' => [['popularity' => -1], ['popularity' => 'min']],
         '公式サイトが URL でない' => [['official_url' => 'atago-jinja.com'], ['official_url' => 'url']],
         '公式サイトが http(s) でない' => [['official_url' => 'ftp://atago-jinja.com/'], ['official_url' => 'starts_with']],
+        '緯度だけ入っている' => [['latitude' => '35.664918', 'longitude' => ''], ['longitude' => 'required_with']],
+        '緯度が範囲外' => [['latitude' => '91', 'longitude' => '139.748543'], ['latitude' => 'max']],
     ]);
 
     it('公式サイトの URL を保存できる。空なら null になる', function () {
@@ -162,6 +166,47 @@ describe('作成・編集', function () {
             ->call('create')
             ->assertHasNoFormErrors();
         expect(Shrine::firstWhere('slug', 'hie')->official_url)->toBeNull();
+    });
+
+    it('緯度・経度を保存できる。空なら null になる', function () {
+        Livewire::test(CreateShrine::class)
+            ->fillForm(validShrineInput(['latitude' => '35.664918', 'longitude' => '139.748543']))
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $atago = Shrine::firstWhere('slug', 'atago');
+        expect($atago->latitude)->toBe(35.664918)
+            ->and($atago->longitude)->toBe(139.748543)
+            ->and($atago->hasLocation())->toBeTrue();
+
+        Livewire::test(CreateShrine::class)
+            ->fillForm(validShrineInput(['slug' => 'hie', 'latitude' => '', 'longitude' => '']))
+            ->call('create')
+            ->assertHasNoFormErrors();
+        expect(Shrine::firstWhere('slug', 'hie')->hasLocation())->toBeFalse();
+    });
+
+    it('「住所から取得」で住所から緯度・経度を入れられる', function () {
+        Http::fake([Geocoder::ENDPOINT.'*' => Http::response([
+            ['geometry' => ['coordinates' => [139.748543, 35.664918], 'type' => 'Point'], 'type' => 'Feature', 'properties' => ['title' => '東京都港区愛宕一丁目']],
+        ])]);
+
+        Livewire::test(CreateShrine::class)
+            ->fillForm(['address' => '東京都港区愛宕1-5-3'])
+            ->callAction(TestAction::make('locateFromAddress')->schemaComponent('latitude'))
+            ->assertSchemaStateSet(['latitude' => 35.664918, 'longitude' => 139.748543])
+            ->assertNotified('緯度・経度を入れました（保存すると反映されます）');
+
+        Http::assertSent(fn ($request) => $request['q'] === '東京都港区愛宕1-5-3');
+    });
+
+    it('「住所から取得」で見つからなければ、入力欄は変えずに知らせる', function () {
+        Http::fake([Geocoder::ENDPOINT.'*' => Http::response([])]);
+
+        Livewire::test(CreateShrine::class)
+            ->fillForm(['address' => 'どこにもない住所', 'latitude' => null, 'longitude' => null])
+            ->callAction(TestAction::make('locateFromAddress')->schemaComponent('latitude'))
+            ->assertSchemaStateSet(['latitude' => null, 'longitude' => null])
+            ->assertNotified('住所から見つかりませんでした');
     });
 
     it('エリアが違えば同じスラッグで作れる', function () {

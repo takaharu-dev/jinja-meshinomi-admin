@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
  * 神社。
  */
 #[Fillable([
-    'slug', 'name', 'kana', 'area_id', 'catch', 'benefit', 'address', 'official_url', 'highlight',
+    'slug', 'name', 'kana', 'area_id', 'catch', 'benefit', 'address', 'official_url', 'latitude', 'longitude', 'highlight',
     'after_visit', 'popularity', 'has_goshuin', 'is_published',
 ])]
 class Shrine extends Model
@@ -39,6 +39,8 @@ class Shrine extends Model
     protected function casts(): array
     {
         return [
+            'latitude' => 'float',
+            'longitude' => 'float',
             'popularity' => 'integer',
             'has_goshuin' => 'boolean',
             'is_published' => 'boolean',
@@ -149,6 +151,14 @@ class Shrine extends Model
         $query->whereHas('stations', fn (Builder $q) => $q
             ->where('shrine_station.is_nearest', true)
             ->where('shrine_station.walk_minutes', '<=', self::NEAR_STATION_WALK_MINUTES));
+    }
+
+    /**
+     * 緯度・経度の両方が入っているか（入っていれば公開サイトの詳細ページに地図を埋め込む）。
+     */
+    public function hasLocation(): bool
+    {
+        return $this->latitude !== null && $this->longitude !== null;
     }
 
     public function primaryWorry(): ?Worry
