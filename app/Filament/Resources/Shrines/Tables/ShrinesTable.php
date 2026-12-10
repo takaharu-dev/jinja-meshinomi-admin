@@ -36,9 +36,9 @@ class ShrinesTable
                     ->color('primary')
                     ->searchable()
                     ->toggleable(),
-                TextColumn::make('area.label')
+                TextColumn::make('area.prefecture.label')
                     ->label('エリア')
-                    ->description(fn (Shrine $record): string => $record->area->prefecture->label),
+                    ->description(fn (Shrine $record): string => $record->area->label),
                 TextColumn::make('primary_worry')
                     ->label('メインの悩み')
                     ->state(fn (Shrine $record): ?string => $record->primaryWorry()?->label)

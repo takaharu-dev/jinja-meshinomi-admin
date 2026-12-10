@@ -220,6 +220,16 @@ describe('作成・編集', function () {
         expect(Shrine::where('slug', 'hikawa-jinja')->count())->toBe(2);
     });
 
+    it('一覧のエリアは、都道府県名が上・市区町村名が下', function () {
+        $kyoto = Prefecture::factory()->create(['slug' => 'kyoto', 'label' => '京都府']);
+        Shrine::factory()->create([
+            'area_id' => Area::factory()->create(['slug' => 'kyoto-kamigyo', 'label' => '京都市上京区', 'prefecture_id' => $kyoto->id])->id,
+        ]);
+
+        Livewire::test(ListShrines::class)
+            ->assertSeeInOrder(['京都府', '京都市上京区']);
+    });
+
     it('一覧の URL の列は、本体のページへのリンク', function () {
         $tokyo = Prefecture::factory()->create(['slug' => 'tokyo']);
         Shrine::factory()->create([
