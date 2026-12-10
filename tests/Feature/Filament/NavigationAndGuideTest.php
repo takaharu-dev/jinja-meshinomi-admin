@@ -11,6 +11,7 @@ use App\Models\Shrine;
 use App\Models\ShrineSake;
 use App\Models\User;
 use Filament\Actions\CreateAction;
+use Filament\Widgets\AccountWidget;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -70,6 +71,13 @@ it('神社を作ると、タブで紐づけと写真を追加することを通�
         ->fillForm(validShrineInput())
         ->call('create')
         ->assertNotified();
+});
+
+it('ダッシュボードにアカウントのカード（ログアウトボタン）は出さない', function () {
+    $this->get('/admin')
+        ->assertOk()
+        ->assertSeeLivewire(ContentStatsWidget::class)
+        ->assertDontSeeLivewire(AccountWidget::class);
 });
 
 it('ダッシュボードに、神社・悩み・祭神・お店・日本酒などの数が出る', function () {
