@@ -31,7 +31,9 @@ class ShrinesTable
                     ->searchable(['name', 'kana']),
                 TextColumn::make('slug')
                     ->label('URL')
-                    ->formatStateUsing(fn (Shrine $record): string => $record->publicPath())
+                    ->formatStateUsing(fn (Shrine $record): string => $record->publicUrl())
+                    ->url(fn (Shrine $record): string => $record->publicUrl(), shouldOpenInNewTab: true)
+                    ->color('primary')
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('area.label')

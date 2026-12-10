@@ -220,6 +220,18 @@ describe('作成・編集', function () {
         expect(Shrine::where('slug', 'hikawa-jinja')->count())->toBe(2);
     });
 
+    it('一覧の URL の列は、本体のページへのリンク', function () {
+        $tokyo = Prefecture::factory()->create(['slug' => 'tokyo']);
+        Shrine::factory()->create([
+            'slug' => 'atago-jinja',
+            'area_id' => Area::factory()->create(['slug' => 'minato', 'prefecture_id' => $tokyo->id])->id,
+        ]);
+
+        Livewire::test(ListShrines::class)
+            ->assertSeeHtml('href="https://jinja-meshinomi.com/tokyo/minato/atago-jinja"')
+            ->assertSee('https://jinja-meshinomi.com/tokyo/minato/atago-jinja');
+    });
+
     it('編集画面に公開したときの URL が出る', function () {
         $tokyo = Prefecture::factory()->create(['slug' => 'tokyo']);
         $shrine = Shrine::factory()->create([
