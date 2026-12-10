@@ -228,7 +228,22 @@ describe('作成・編集', function () {
         ]);
 
         Livewire::test(EditShrine::class, ['record' => $shrine->getRouteKey()])
-            ->assertSee('/tokyo/minato/atago-jinja');
+            ->assertSeeHtml('href="https://jinja-meshinomi.com/tokyo/minato/atago-jinja"')
+            ->assertSee('https://jinja-meshinomi.com/tokyo/minato/atago-jinja');
+    });
+
+    it('公開したときの URL のドメインは設定で変えられ、非公開なら開けないことを書き添える', function () {
+        config(['admin.site_url' => 'https://staging.example.test']);
+        $tokyo = Prefecture::factory()->create(['slug' => 'tokyo']);
+        $shrine = Shrine::factory()->create([
+            'slug' => 'atago-jinja',
+            'is_published' => false,
+            'area_id' => Area::factory()->create(['slug' => 'minato', 'prefecture_id' => $tokyo->id])->id,
+        ]);
+
+        Livewire::test(EditShrine::class, ['record' => $shrine->getRouteKey()])
+            ->assertSeeHtml('href="https://staging.example.test/tokyo/minato/atago-jinja"')
+            ->assertSee('非公開なので、公開するまでは開いても見つかりません');
     });
 
     it('編集画面を開いて保存できる', function () {

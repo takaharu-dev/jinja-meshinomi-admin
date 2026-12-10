@@ -369,6 +369,7 @@ WebP になっていない写真（縮める仕組みを入れる前に上げた
 | `ADMIN_IP_RESTRICTION_ENABLED` | IP 制限の有効・無効。ローカルは `false`。未設定なら有効 |
 | `ADMIN_ALLOWED_IPS` | 許可する IP をカンマ区切りで指定。CIDR（`198.51.100.0/24`）と IPv6 も可。空なら全部拒否 |
 | `ADMIN_PHOTO_DISK` | 写真のアップロード先のディスク。R2 に置くなら `s3`、ローカルで試すだけなら `public` |
+| `ADMIN_SITE_URL` | 編集画面の「公開したときの URL」のリンク先にする本体のサイト。未設定なら `https://jinja-meshinomi.com` |
 | `AWS_*` | R2 の接続情報。`AWS_ENDPOINT` は R2 の S3 API の URL、`AWS_URL` は公開用ドメイン（`https://img.jinja-meshinomi.com`） |
 | `ADMIN_PASSWORD` | `admin:create` で使うパスワード（12文字以上）。空なら実行時に入力を求める |
 | `APP_PORT` / `FORWARD_DB_PORT` | Sail がホスト側に公開するポート |

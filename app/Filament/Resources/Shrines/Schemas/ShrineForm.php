@@ -54,7 +54,10 @@ class ShrineForm
                             ->live(),
                         TextEntry::make('public_path')
                             ->label('公開したときの URL')
-                            ->state(fn (?Shrine $record): string => $record?->publicPath() ?? '保存すると決まります')
+                            ->state(fn (?Shrine $record): string => $record?->publicUrl() ?? '保存すると決まります')
+                            ->url(fn (?Shrine $record): ?string => $record?->publicUrl(), shouldOpenInNewTab: true)
+                            ->color('primary')
+                            ->helperText(fn (?Shrine $record): ?string => $record?->is_published ? null : '非公開なので、公開するまでは開いても見つかりません（スラッグやエリアを変えたら、保存すると URL も変わります）')
                             ->visibleOn('edit')
                             ->columnSpanFull(),
                         TextInput::make('address')
