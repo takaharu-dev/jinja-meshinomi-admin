@@ -291,6 +291,22 @@ http://localhost:8000/admin を開き、作った管理者でログインしま�
 ./vendor/bin/sail up -d  # また起動する（2回目からは数秒）
 ```
 
+### make で打つ
+
+よく使うコマンドは `make` で短く打てます。`make` だけで一覧が出ます。
+
+```sh
+make up              # Sail を起動する
+make migrate         # 開発の DB にマイグレーションする
+make migrate-status  # つないでいる DB と、マイグレーションの実行状況を見る
+make test            # テスト
+make lint            # Pint で書き方を確かめる（make fix で直す）
+make down            # 止める
+```
+
+- 開発向けのコマンド（`migrate`・`rollback`・`seed`・`geocode` など）は、`.env` が本番の DB（TiDB Cloud）を向いていると止まる
+- 本番向けは `*-prod`（`make migrate-prod`・`make geocode-prod` など）。`.env` が本番を向いていないと止まり、向いていればホスト名を出して `y` で確認してから実行する
+
 ### 本番（TiDB Cloud）につなぐ
 
 ふだんの開発は上の手順（Sail の MySQL）で行います。本番のデータを登録するときは、`.env` の DB の設定を TiDB Cloud に向けます。
@@ -315,6 +331,8 @@ http://localhost:8000/admin を開き、作った管理者でログインしま�
    ./vendor/bin/sail artisan config:clear
    ./vendor/bin/sail artisan migrate:status
    ```
+
+   （`make migrate-status-prod` でも同じことができる。2回目からのマイグレーションは `make migrate-prod`）
 
 4. 初めてつなぐとき（DB が空のとき）は、テーブル・マスタ・管理者を作る
 
