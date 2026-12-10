@@ -22,13 +22,13 @@ class AreaResource extends Resource
 {
     protected static ?string $model = Area::class;
 
-    protected static ?string $modelLabel = 'エリア';
+    protected static ?string $modelLabel = '市区町村';
 
     /** メニュー・一覧の見出し・パンくずに出る。「一覧」と付けて、開くと一覧が見えることを伝える */
-    protected static ?string $pluralModelLabel = 'エリアの一覧';
+    protected static ?string $pluralModelLabel = '市区町村の一覧';
 
     /** 「一覧を見る」グループの中なので、メニューには名前だけを出す */
-    protected static ?string $navigationLabel = 'エリア';
+    protected static ?string $navigationLabel = '市区町村';
 
     protected static ?string $recordTitleAttribute = 'label';
 

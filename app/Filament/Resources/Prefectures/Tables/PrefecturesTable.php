@@ -16,7 +16,7 @@ class PrefecturesTable
     {
         return $table
             ->columns([
-                TextColumn::make('sort_order')->label('並び順')->sortable(),
+                TextColumn::make('code')->label('コード')->sortable()->placeholder('未設定'),
                 TextColumn::make('label')->label('表示名')->searchable(),
                 TextColumn::make('slug')->label('スラッグ')->searchable(),
                 TextColumn::make('public_url')
@@ -24,10 +24,9 @@ class PrefecturesTable
                     ->state(fn (Prefecture $record): string => $record->publicUrl())
                     ->url(fn (Prefecture $record): string => $record->publicUrl(), shouldOpenInNewTab: true)
                     ->color('primary'),
-                TextColumn::make('areas_count')->counts('areas')->label('エリア'),
+                TextColumn::make('areas_count')->counts('areas')->label('市区町村'),
             ])
-            ->defaultSort('sort_order')
-            ->reorderable('sort_order')
+            ->defaultSort(fn ($query) => $query->ordered())
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make(),

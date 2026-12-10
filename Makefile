@@ -11,7 +11,7 @@ PROD_HOST_PATTERN = tidbcloud.com
 
 .DEFAULT_GOAL := help
 .PHONY: help up down restart shell tinker migrate migrate-status rollback seed admin storage-link \
-	test lint fix geocode geocode-dry migrate-prod migrate-status-prod geocode-prod geocode-dry-prod \
+	test lint fix geocode geocode-dry area-codes area-codes-dry migrate-prod migrate-status-prod geocode-prod geocode-dry-prod area-codes-prod area-codes-dry-prod \
 	db-host guard-dev guard-prod
 
 help: ## コマンドの一覧を出す
@@ -58,6 +58,12 @@ storage-link: ## アップロードした写真を公開する（初回だけ）
 geocode-dry: guard-dev ## 緯度・経度が空の神社に入る値を確かめるだけ（開発の DB）
 	@$(ARTISAN) shrines:geocode --dry-run
 
+area-codes-dry: guard-dev ## 市区町村コードが空の市区町村に入る値を確かめるだけ（開発の DB）
+	@$(ARTISAN) areas:fill-codes --dry-run
+
+area-codes: guard-dev ## 市区町村コードが空の市区町村に、国土地理院の API で調べたコードを入れる（開発の DB）
+	@$(ARTISAN) areas:fill-codes
+
 geocode: guard-dev ## 緯度・経度が空の神社に、住所から緯度・経度を入れる（開発の DB）
 	@$(ARTISAN) shrines:geocode
 
@@ -87,6 +93,15 @@ migrate-prod: guard-prod ## 本番の DB にマイグレーションする（確
 geocode-dry-prod: guard-prod ## 本番の DB で、緯度・経度が空の神社に入る値を確かめるだけ
 	@$(ARTISAN) config:clear --quiet
 	@$(ARTISAN) shrines:geocode --dry-run
+
+area-codes-dry-prod: guard-prod ## 本番の DB で、市区町村コードが空の市区町村に入る値を確かめるだけ
+	@$(ARTISAN) config:clear --quiet
+	@$(ARTISAN) areas:fill-codes --dry-run
+
+area-codes-prod: guard-prod ## 本番の DB で、市区町村コードが空の市区町村にコードを入れる（確認してから実行）
+	@$(ARTISAN) config:clear --quiet
+	@printf '本番の DB（%s）の市区町村にコードを入れます。よければ y: ' '$(DB_HOST_NOW)'; read ans; [ "$$ans" = y ] || { echo 'やめました'; exit 1; }
+	@$(ARTISAN) areas:fill-codes
 
 geocode-prod: guard-prod ## 本番の DB で、緯度・経度が空の神社に住所から入れる（確認してから実行）
 	@$(ARTISAN) config:clear --quiet

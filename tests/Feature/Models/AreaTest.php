@@ -6,11 +6,21 @@ use App\Models\Area;
 use App\Models\Prefecture;
 use Illuminate\Database\UniqueConstraintViolationException;
 
-it('都道府県の中のエリアを sort_order 順に取得できる', function () {
-    Area::factory()->create(['slug' => 'minato', 'sort_order' => 3]);
-    Area::factory()->create(['slug' => 'chiyoda', 'sort_order' => 1]);
+it('市区町村は市区町村コードの順（コードがないものは最後）', function () {
+    Area::factory()->create(['slug' => 'nocode', 'code' => null]);
+    Area::factory()->create(['slug' => 'minato', 'code' => '13103']);
+    Area::factory()->create(['slug' => 'chiyoda', 'code' => '13101']);
 
-    expect(Area::query()->ordered()->pluck('slug')->all())->toBe(['chiyoda', 'minato']);
+    expect(Area::query()->ordered()->pluck('slug')->all())->toBe(['chiyoda', 'minato', 'nocode']);
+});
+
+it('都道府県は都道府県コードの順で、コードが空なら名前から入る', function () {
+    $okinawa = Prefecture::factory()->create(['label' => '沖縄県', 'code' => null]);
+    $hokkaido = Prefecture::factory()->create(['label' => '北海道', 'code' => null]);
+
+    expect($okinawa->code)->toBe('47')
+        ->and($hokkaido->code)->toBe('01')
+        ->and(Prefecture::query()->ordered()->pluck('label')->all())->toBe(['北海道', '沖縄県']);
 });
 
 it('同じ都道府県の中では slug は重複できない', function () {

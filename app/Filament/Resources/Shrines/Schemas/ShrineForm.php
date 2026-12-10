@@ -43,9 +43,9 @@ class ShrineForm
                             ->maxLength(255),
                         SlugInput::make(scope: 'area_id')
                             ->placeholder('atago-jinja')
-                            ->helperText('正式名のローマ字をハイフンでつなぐ（例：atago-jinja、tsurugaoka-hachimangu）。URL の3段目になる。同じエリアの中で重ならなければよい'),
+                            ->helperText('正式名のローマ字をハイフンでつなぐ（例：atago-jinja、tsurugaoka-hachimangu）。URL の3段目になる。同じ市区町村の中で重ならなければよい'),
                         Select::make('area_id')
-                            ->label('エリア（市区町村）')
+                            ->label('市区町村')
                             ->relationship('area', 'label', fn ($query) => $query->with('prefecture')->ordered())
                             ->getOptionLabelFromRecordUsing(fn (Area $record): string => $record->prefecture->label.' '.$record->label)
                             ->required()
@@ -57,7 +57,7 @@ class ShrineForm
                             ->state(fn (?Shrine $record): string => $record?->publicUrl() ?? '保存すると決まります')
                             ->url(fn (?Shrine $record): ?string => $record?->publicUrl(), shouldOpenInNewTab: true)
                             ->color('primary')
-                            ->helperText(fn (?Shrine $record): ?string => $record?->is_published ? null : '非公開なので、公開するまでは開いても見つかりません（スラッグやエリアを変えたら、保存すると URL も変わります）')
+                            ->helperText(fn (?Shrine $record): ?string => $record?->is_published ? null : '非公開なので、公開するまでは開いても見つかりません（スラッグや市区町村を変えたら、保存すると URL も変わります）')
                             ->visibleOn('edit')
                             ->columnSpanFull(),
                         TextInput::make('address')

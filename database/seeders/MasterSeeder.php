@@ -59,12 +59,12 @@ class MasterSeeder extends Seeder
     /** 本体のエリアは東京都だけなので、都道府県も東京都だけ入れる。ほかの道府県は管理画面で足す */
     private const array PREFECTURES = ['tokyo' => '東京都'];
 
-    /** エリアの slug => 表示名。すべて東京都 */
+    /** 市区町村の slug => [表示名, 市区町村コード]。すべて東京都 */
     private const array AREAS = [
-        'chiyoda' => '千代田区', 'chuo' => '中央区', 'minato' => '港区',
-        'shinjuku' => '新宿区', 'shibuya' => '渋谷区', 'toshima' => '豊島区',
-        'taito' => '台東区', 'sumida' => '墨田区', 'koto' => '江東区',
-        'suginami' => '杉並区', 'setagaya' => '世田谷区', 'musashino' => '武蔵野市',
+        'chiyoda' => ['千代田区', '13101'], 'chuo' => ['中央区', '13102'], 'minato' => ['港区', '13103'],
+        'shinjuku' => ['新宿区', '13104'], 'shibuya' => ['渋谷区', '13113'], 'toshima' => ['豊島区', '13116'],
+        'taito' => ['台東区', '13106'], 'sumida' => ['墨田区', '13107'], 'koto' => ['江東区', '13108'],
+        'suginami' => ['杉並区', '13115'], 'setagaya' => ['世田谷区', '13112'], 'musashino' => ['武蔵野市', '13203'],
     ];
 
     public function run(): void
@@ -99,10 +99,10 @@ class MasterSeeder extends Seeder
         $tokyo = Prefecture::query()->where('slug', 'tokyo')->sole();
 
         $areaOrder = 0;
-        foreach (self::AREAS as $slug => $label) {
+        foreach (self::AREAS as $slug => [$label, $code]) {
             Area::query()->updateOrCreate(
                 ['prefecture_id' => $tokyo->id, 'slug' => $slug],
-                ['label' => $label, 'sort_order' => $areaOrder++],
+                ['label' => $label, 'code' => $code, 'sort_order' => $areaOrder++],
             );
         }
     }

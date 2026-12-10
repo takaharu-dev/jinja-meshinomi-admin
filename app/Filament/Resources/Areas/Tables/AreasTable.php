@@ -19,7 +19,7 @@ class AreasTable
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with('prefecture'))
             ->columns([
-                TextColumn::make('sort_order')->label('並び順')->sortable(),
+                TextColumn::make('code')->label('コード')->sortable()->searchable()->placeholder('未設定'),
                 TextColumn::make('prefecture.label')->label('都道府県'),
                 TextColumn::make('label')->label('表示名')->searchable(),
                 TextColumn::make('slug')->label('スラッグ')->searchable(),
@@ -31,8 +31,7 @@ class AreasTable
                 TextColumn::make('stations_count')->counts('stations')->label('駅'),
                 TextColumn::make('shrines_count')->counts('shrines')->label('神社'),
             ])
-            ->defaultSort('sort_order')
-            ->reorderable('sort_order')
+            ->defaultSort(fn ($query) => $query->ordered())
             ->filters([
                 SelectFilter::make('prefecture_id')
                     ->label('都道府県')

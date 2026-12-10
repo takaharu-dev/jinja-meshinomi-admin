@@ -4,22 +4,33 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Models\Concerns\HasSortOrder;
 use Database\Factories\AreaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * エリア（港区、武蔵野市、鎌倉市 など。市区町村の単位）。URL の2段目（/tokyo/minato/…）になる。
+ * 市区町村（港区、武蔵野市、鎌倉市 など。管理画面・本体の「エリア」）。URL の2段目（/tokyo/minato/…）になる。
+ * 市区町村コードの順に並べる。
  */
-#[Fillable(['prefecture_id', 'slug', 'label', 'sort_order'])]
+#[Fillable(['prefecture_id', 'code', 'slug', 'label', 'sort_order'])]
 class Area extends Model
 {
     /** @use HasFactory<AreaFactory> */
-    use HasFactory, HasSortOrder;
+    use HasFactory;
+
+    /**
+     * 市区町村コードの順（コードがないものは最後）。
+     */
+    #[Scope]
+    protected function ordered(Builder $query): void
+    {
+        $query->orderByRaw('code IS NULL')->orderBy('code')->orderBy('id');
+    }
 
     /**
      * @return BelongsTo<Prefecture, $this>

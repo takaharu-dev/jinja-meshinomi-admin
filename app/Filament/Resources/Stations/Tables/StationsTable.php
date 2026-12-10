@@ -17,13 +17,13 @@ class StationsTable
         return $table
             ->columns([
                 TextColumn::make('name')->label('駅名')->searchable()->sortable(),
-                TextColumn::make('area.label')->label('エリア'),
+                TextColumn::make('area.label')->label('市区町村'),
                 TextColumn::make('shrines_count')->counts('shrines')->label('神社'),
             ])
             ->defaultSort('name')
             ->filters([
                 SelectFilter::make('area_id')
-                    ->label('エリア')
+                    ->label('市区町村')
                     ->relationship('area', 'label', fn ($query) => $query->ordered())
                     ->preload(),
             ])
