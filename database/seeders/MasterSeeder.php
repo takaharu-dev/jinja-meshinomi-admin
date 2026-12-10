@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Models\Area;
-use App\Models\AreaGroup;
 use App\Models\Prefecture;
 use App\Models\Worry;
 use Illuminate\Database\Seeder;
 
 /**
- * 悩み・都道府県・エリアグループ・エリア。本体の backend/data.go（worries・worryDays・areas）と
- * backend/top.go（エリアグループ）から移したもの。
+ * 悩み・都道府県・エリア。本体の backend/data.go（worries・worryDays・areas）から移したもの。
  *
  * 何度流しても同じ結果になるよう、スラッグ・名前で探して上書きする。
  */
@@ -61,12 +59,12 @@ class MasterSeeder extends Seeder
     /** 本体のエリアは東京都だけなので、都道府県も東京都だけ入れる。ほかの道府県は管理画面で足す */
     private const array PREFECTURES = ['tokyo' => '東京都'];
 
-    /** エリアグループ名 => [エリアの slug => 表示名]。すべて東京都 */
+    /** エリアの slug => 表示名。すべて東京都 */
     private const array AREAS = [
-        '都心' => ['chiyoda' => '千代田区', 'chuo' => '中央区', 'minato' => '港区'],
-        '副都心' => ['shinjuku' => '新宿区', 'shibuya' => '渋谷区', 'toshima' => '豊島区'],
-        '下町' => ['taito' => '台東区', 'sumida' => '墨田区', 'koto' => '江東区'],
-        '西エリア' => ['suginami' => '杉並区', 'setagaya' => '世田谷区', 'musashino' => '武蔵野市'],
+        'chiyoda' => '千代田区', 'chuo' => '中央区', 'minato' => '港区',
+        'shinjuku' => '新宿区', 'shibuya' => '渋谷区', 'toshima' => '豊島区',
+        'taito' => '台東区', 'sumida' => '墨田区', 'koto' => '江東区',
+        'suginami' => '杉並区', 'setagaya' => '世田谷区', 'musashino' => '武蔵野市',
     ];
 
     public function run(): void
@@ -100,17 +98,12 @@ class MasterSeeder extends Seeder
         }
         $tokyo = Prefecture::query()->where('slug', 'tokyo')->sole();
 
-        $groupOrder = 0;
         $areaOrder = 0;
-        foreach (self::AREAS as $groupName => $areas) {
-            $group = AreaGroup::query()->updateOrCreate(['name' => $groupName], ['sort_order' => $groupOrder++]);
-
-            foreach ($areas as $slug => $label) {
-                Area::query()->updateOrCreate(
-                    ['prefecture_id' => $tokyo->id, 'slug' => $slug],
-                    ['label' => $label, 'area_group_id' => $group->id, 'sort_order' => $areaOrder++],
-                );
-            }
+        foreach (self::AREAS as $slug => $label) {
+            Area::query()->updateOrCreate(
+                ['prefecture_id' => $tokyo->id, 'slug' => $slug],
+                ['label' => $label, 'sort_order' => $areaOrder++],
+            );
         }
     }
 }

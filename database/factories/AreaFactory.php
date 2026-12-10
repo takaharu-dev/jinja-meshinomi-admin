@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use App\Models\Area;
-use App\Models\AreaGroup;
 use App\Models\Prefecture;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -20,7 +19,6 @@ class AreaFactory extends Factory
             'prefecture_id' => Prefecture::factory(),
             'slug' => fake()->unique()->slug(2),
             'label' => fake()->unique()->city(),
-            'area_group_id' => AreaGroup::factory(),
             'sort_order' => 0,
         ];
     }
