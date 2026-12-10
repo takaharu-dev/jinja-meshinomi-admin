@@ -37,7 +37,7 @@ class ShrinesTable
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('area.prefecture.label')
-                    ->label('エリア')
+                    ->label('市区町村')
                     ->description(fn (Shrine $record): string => $record->area->label),
                 TextColumn::make('primary_worry')
                     ->label('メインの悩み')
@@ -60,7 +60,7 @@ class ShrinesTable
                         fn (Builder $q, $worryId) => $q->whereHas('worries', fn (Builder $w) => $w->whereKey($worryId)),
                     )),
                 SelectFilter::make('area_id')
-                    ->label('エリア')
+                    ->label('市区町村')
                     ->relationship('area', 'label', fn ($query) => $query->ordered())
                     ->preload(),
                 TernaryFilter::make('is_published')

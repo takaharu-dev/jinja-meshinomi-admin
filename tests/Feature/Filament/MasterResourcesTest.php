@@ -112,7 +112,7 @@ describe('悩み', function () {
     });
 });
 
-describe('エリア', function () {
+describe('市区町村', function () {
     it('エリアを都道府県付きで作れる', function () {
         $tokyo = Prefecture::factory()->create();
 
@@ -139,6 +139,26 @@ describe('エリア', function () {
             ->fillForm(['prefecture_id' => $kanagawa->id, 'label' => '緑区', 'slug' => 'midori'])
             ->call('create')
             ->assertHasNoFormErrors();
+    });
+
+    it('市区町村コードは5桁で、頭2桁が都道府県コード', function () {
+        $tokyo = Prefecture::factory()->create(['label' => '東京都']);
+        $base = ['prefecture_id' => $tokyo->id, 'label' => '港区', 'slug' => 'minato'];
+
+        Livewire::test(CreateArea::class)->fillForm([...$base, 'code' => '1310'])->call('create')->assertHasFormErrors(['code' => 'regex']);
+        Livewire::test(CreateArea::class)->fillForm([...$base, 'code' => '14103'])->call('create')->assertHasFormErrors(['code']);
+        Livewire::test(CreateArea::class)->fillForm([...$base, 'code' => '13103'])->call('create')->assertHasNoFormErrors();
+
+        expect(Area::firstWhere('slug', 'minato')->code)->toBe('13103');
+    });
+
+    it('一覧はコード順（コードがないものは最後）', function () {
+        $tokyo = Prefecture::factory()->create(['label' => '東京都']);
+        $nocode = Area::factory()->create(['prefecture_id' => $tokyo->id, 'code' => null]);
+        $minato = Area::factory()->create(['prefecture_id' => $tokyo->id, 'code' => '13103']);
+        $chiyoda = Area::factory()->create(['prefecture_id' => $tokyo->id, 'code' => '13101']);
+
+        Livewire::test(ListAreas::class)->assertCanSeeTableRecords([$chiyoda, $minato, $nocode], inOrder: true);
     });
 
     it('都道府県・エリアの一覧に、本体のページへのリンクが出る', function () {
@@ -181,5 +201,5 @@ describe('駅', function () {
 it('管理画面のメニューにマスタが「設定」として日本語で並ぶ', function () {
     $this->get('/admin')
         ->assertOk()
-        ->assertSeeInOrder(['設定（ふだんは触らない）', '悩み', '都道府県', 'エリア', '駅']);
+        ->assertSeeInOrder(['設定（ふだんは触らない）', '悩み', '都道府県', '市区町村', '駅']);
 });

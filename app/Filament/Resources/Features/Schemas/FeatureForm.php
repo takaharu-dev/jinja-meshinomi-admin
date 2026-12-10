@@ -65,7 +65,7 @@ class FeatureForm
                             ->options(fn (): array => Worry::query()->ordered()->pluck('label', 'slug')->all())
                             ->placeholder('指定しない'),
                         Select::make('conditions.area')
-                            ->label('エリア')
+                            ->label('市区町村')
                             ->options(fn (): array => Area::query()->ordered()->pluck('label', 'slug')->all())
                             ->placeholder('指定しない'),
                         CheckboxList::make('conditions.k')

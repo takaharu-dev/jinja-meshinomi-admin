@@ -56,7 +56,7 @@ class FeaturesTable
             $parts[] = '悩み '.$conditions['worry'];
         }
         if (isset($conditions['area'])) {
-            $parts[] = 'エリア '.$conditions['area'];
+            $parts[] = '市区町村 '.$conditions['area'];
         }
         if (! empty($conditions['k'])) {
             $parts[] = 'こだわり '.implode('・', array_map(

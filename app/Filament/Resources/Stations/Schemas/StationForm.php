@@ -26,7 +26,7 @@ class StationForm
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
                         Select::make('area_id')
-                            ->label('エリア')
+                            ->label('市区町村')
                             ->relationship('area', 'label', fn ($query) => $query->ordered())
                             ->required()
                             ->preload(),
