@@ -74,6 +74,15 @@ class ShrineForm
                             ->rule('starts_with:https://,http://')
                             ->maxLength(2048)
                             ->columnSpanFull(),
+                        TextInput::make('instagram_url')
+                            ->label('Instagram のリール')
+                            ->placeholder('https://www.instagram.com/reel/XXXXXXXXXXX/')
+                            ->helperText('この神社を紹介したリールの URL。詳細ページの「リールで雰囲気を見る」がこのリールを開き、リールの枠に埋め込む。空ならアカウントのページを開く')
+                            ->url()
+                            ->regex('#^https://(www\\.)?instagram\\.com/(reel|reels|p)/[A-Za-z0-9_-]+/?(\\?.*)?$#')
+                            ->validationMessages(['regex' => 'Instagram のリール（https://www.instagram.com/reel/…）の URL を入れてください'])
+                            ->maxLength(2048)
+                            ->columnSpanFull(),
                         TextInput::make('latitude')
                             ->label('緯度')
                             ->placeholder('35.664918')
