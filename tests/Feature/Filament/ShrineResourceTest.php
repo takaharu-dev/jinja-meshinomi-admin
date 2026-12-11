@@ -150,6 +150,9 @@ describe('作成・編集', function () {
         '人気度がマイナス' => [['popularity' => -1], ['popularity' => 'min']],
         '公式サイトが URL でない' => [['official_url' => 'atago-jinja.com'], ['official_url' => 'url']],
         '公式サイトが http(s) でない' => [['official_url' => 'ftp://atago-jinja.com/'], ['official_url' => 'starts_with']],
+        'リールが URL でない' => [['instagram_url' => 'instagram.com/reel/DAbc123/'], ['instagram_url' => 'url']],
+        'リールが Instagram でない' => [['instagram_url' => 'https://www.tiktok.com/@jinja_meshinomi/video/1'], ['instagram_url' => 'regex']],
+        'リールでなくアカウントの URL' => [['instagram_url' => 'https://www.instagram.com/jinja_meshinomi/'], ['instagram_url' => 'regex']],
         '緯度だけ入っている' => [['latitude' => '35.664918', 'longitude' => ''], ['longitude' => 'required_with']],
         '緯度が範囲外' => [['latitude' => '91', 'longitude' => '139.748543'], ['latitude' => 'max']],
     ]);
@@ -167,6 +170,24 @@ describe('作成・編集', function () {
             ->assertHasNoFormErrors();
         expect(Shrine::firstWhere('slug', 'hie')->official_url)->toBeNull();
     });
+
+    it('Instagram のリールの URL を保存できる。空なら null になる', function (string $url) {
+        Livewire::test(CreateShrine::class)
+            ->fillForm(validShrineInput(['instagram_url' => $url]))
+            ->call('create')
+            ->assertHasNoFormErrors();
+        expect(Shrine::firstWhere('slug', 'atago')->instagram_url)->toBe($url);
+
+        Livewire::test(CreateShrine::class)
+            ->fillForm(validShrineInput(['slug' => 'hie', 'instagram_url' => '']))
+            ->call('create')
+            ->assertHasNoFormErrors();
+        expect(Shrine::firstWhere('slug', 'hie')->instagram_url)->toBeNull();
+    })->with([
+        'リール' => 'https://www.instagram.com/reel/DAbc123_-x/',
+        '共有リンク（?igsh= 付き）' => 'https://www.instagram.com/reel/DAbc123/?igsh=MWx0dGJ6',
+        '投稿' => 'https://instagram.com/p/DAbc123',
+    ]);
 
     it('緯度・経度を保存できる。空なら null になる', function () {
         Livewire::test(CreateShrine::class)
