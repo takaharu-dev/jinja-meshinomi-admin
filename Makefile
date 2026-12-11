@@ -11,7 +11,7 @@ PROD_HOST_PATTERN = tidbcloud.com
 
 .DEFAULT_GOAL := help
 .PHONY: help up down restart shell tinker migrate migrate-status rollback seed admin storage-link \
-	test lint fix geocode geocode-dry area-codes area-codes-dry migrate-prod migrate-status-prod geocode-prod geocode-dry-prod area-codes-prod area-codes-dry-prod \
+	test lint fix geocode geocode-dry area-codes area-codes-dry migrate-prod migrate-status-prod geocode-prod geocode-dry-prod area-codes-prod area-codes-dry-prod links-dry-prod links-prod \
 	db-host guard-dev guard-prod
 
 help: ## コマンドの一覧を出す
@@ -107,6 +107,15 @@ geocode-prod: guard-prod ## 本番の DB で、緯度・経度が空の神社に
 	@$(ARTISAN) config:clear --quiet
 	@printf '本番の DB（%s）の神社に緯度・経度を入れます。よければ y: ' '$(DB_HOST_NOW)'; read ans; [ "$$ans" = y ] || { echo 'やめました'; exit 1; }
 	@$(ARTISAN) shrines:geocode
+
+links-dry-prod: guard-prod ## 本番の DB で、公式サイト・公式Instagram が空の神社に入る値を確かめるだけ
+	@$(ARTISAN) config:clear --quiet
+	@$(ARTISAN) shrines:fill-links --dry-run
+
+links-prod: guard-prod ## 本番の DB で、公式サイト・公式Instagram が空の神社に調べた URL を入れる（確認してから実行）
+	@$(ARTISAN) config:clear --quiet
+	@printf '本番の DB（%s）の神社に公式サイト・公式Instagram を入れます。よければ y: ' '$(DB_HOST_NOW)'; read ans; [ "$$ans" = y ] || { echo 'やめました'; exit 1; }
+	@$(ARTISAN) shrines:fill-links
 
 # ---------- 安全装置 ----------
 

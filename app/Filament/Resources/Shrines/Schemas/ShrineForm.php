@@ -21,6 +21,9 @@ use Filament\Schemas\Schema;
 
 class ShrineForm
 {
+    /** 公式Instagram として受け付ける URL（アカウントのページ）。リールや投稿の URL は受け付けない */
+    public const string INSTAGRAM_ACCOUNT_PATTERN = '#^https://(www\\.)?instagram\\.com/[A-Za-z0-9._]{1,30}/?(\\?.*)?$#';
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -75,12 +78,12 @@ class ShrineForm
                             ->maxLength(2048)
                             ->columnSpanFull(),
                         TextInput::make('instagram_url')
-                            ->label('Instagram のリール')
-                            ->placeholder('https://www.instagram.com/reel/XXXXXXXXXXX/')
-                            ->helperText('この神社を紹介したリールの URL。詳細ページの「リールで雰囲気を見る」がこのリールを開き、リールの枠に埋め込む。空ならアカウントのページを開く')
+                            ->label('公式Instagram')
+                            ->placeholder('https://www.instagram.com/atagojinja/')
+                            ->helperText('神社の公式 Instagram アカウントの URL。詳細ページにリンクを出す。やっていなければ空のまま')
                             ->url()
-                            ->regex('#^https://(www\\.)?instagram\\.com/(reel|reels|p)/[A-Za-z0-9_-]+/?(\\?.*)?$#')
-                            ->validationMessages(['regex' => 'Instagram のリール（https://www.instagram.com/reel/…）の URL を入れてください'])
+                            ->regex(self::INSTAGRAM_ACCOUNT_PATTERN)
+                            ->validationMessages(['regex' => 'Instagram のアカウントの URL（https://www.instagram.com/アカウント名/）を入れてください'])
                             ->maxLength(2048)
                             ->columnSpanFull(),
                         TextInput::make('latitude')
