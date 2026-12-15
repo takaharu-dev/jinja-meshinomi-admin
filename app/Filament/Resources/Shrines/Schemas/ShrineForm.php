@@ -24,6 +24,9 @@ class ShrineForm
     /** 公式Instagram として受け付ける URL（アカウントのページ）。リールや投稿の URL は受け付けない */
     public const string INSTAGRAM_ACCOUNT_PATTERN = '#^https://(www\\.)?instagram\\.com/[A-Za-z0-9._]{1,30}/?(\\?.*)?$#';
 
+    /** Instagram の投稿・リールの URL（/reel/XXXX/・/p/XXXX/・/アカウント名/reel/XXXX/。?igsh= などが付いていてもよい） */
+    public const string INSTAGRAM_POST_PATTERN = '#^https://(www\\.)?instagram\\.com/([A-Za-z0-9._]{1,30}/)?(reel|reels|p)/[A-Za-z0-9_-]{5,64}/?(\\?.*)?$#';
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -84,6 +87,15 @@ class ShrineForm
                             ->url()
                             ->regex(self::INSTAGRAM_ACCOUNT_PATTERN)
                             ->validationMessages(['regex' => 'Instagram のアカウントの URL（https://www.instagram.com/アカウント名/）を入れてください'])
+                            ->maxLength(2048)
+                            ->columnSpanFull(),
+                        TextInput::make('reel_url')
+                            ->label('リール')
+                            ->placeholder('https://www.instagram.com/reel/XXXXXXXXXXX/')
+                            ->helperText('この神社を紹介したリールの URL。入れた神社だけ、詳細ページに「リールで雰囲気を見る」を出す。まだなければ空のまま')
+                            ->url()
+                            ->regex(self::INSTAGRAM_POST_PATTERN)
+                            ->validationMessages(['regex' => 'Instagram のリール・投稿の URL（https://www.instagram.com/reel/…/）を入れてください'])
                             ->maxLength(2048)
                             ->columnSpanFull(),
                         TextInput::make('latitude')

@@ -153,6 +153,8 @@ describe('作成・編集', function () {
         '公式Instagram が URL でない' => [['instagram_url' => 'instagram.com/atagojinja/'], ['instagram_url' => 'url']],
         '公式Instagram が Instagram でない' => [['instagram_url' => 'https://x.com/atagojinja'], ['instagram_url' => 'regex']],
         '公式Instagram がアカウントでなくリール' => [['instagram_url' => 'https://www.instagram.com/reel/DAbc123/'], ['instagram_url' => 'regex']],
+        'リールがアカウントの URL' => [['reel_url' => 'https://www.instagram.com/jinja_meshinomi/'], ['reel_url' => 'regex']],
+        'リールが Instagram でない' => [['reel_url' => 'https://www.tiktok.com/@x/video/123'], ['reel_url' => 'regex']],
         '緯度だけ入っている' => [['latitude' => '35.664918', 'longitude' => ''], ['longitude' => 'required_with']],
         '緯度が範囲外' => [['latitude' => '91', 'longitude' => '139.748543'], ['latitude' => 'max']],
     ]);
@@ -187,6 +189,25 @@ describe('作成・編集', function () {
         'アカウント' => 'https://www.instagram.com/atagojinja/',
         'www なし・末尾のスラッシュなし' => 'https://instagram.com/meijijingu_official',
         '共有リンク（?igsh= 付き）' => 'https://www.instagram.com/atago.jinja?igsh=MWx0dGJ6',
+    ]);
+
+    it('リールの URL を保存できる。空なら null になる', function (string $url) {
+        Livewire::test(CreateShrine::class)
+            ->fillForm(validShrineInput(['reel_url' => $url]))
+            ->call('create')
+            ->assertHasNoFormErrors();
+        expect(Shrine::firstWhere('slug', 'atago')->reel_url)->toBe($url);
+
+        Livewire::test(CreateShrine::class)
+            ->fillForm(validShrineInput(['slug' => 'hie', 'reel_url' => '']))
+            ->call('create')
+            ->assertHasNoFormErrors();
+        expect(Shrine::firstWhere('slug', 'hie')->reel_url)->toBeNull();
+    })->with([
+        'リール' => 'https://www.instagram.com/reel/DAbCdEfGh12/',
+        '共有リンク（?igsh= 付き）' => 'https://www.instagram.com/reel/DAbCdEfGh12/?igsh=MWx0dGJ6',
+        '投稿' => 'https://instagram.com/p/DAbCdEfGh12',
+        'アカウント名つき' => 'https://www.instagram.com/jinja_meshinomi/reel/DAbCdEfGh12/',
     ]);
 
     it('緯度・経度を保存できる。空なら null になる', function () {
