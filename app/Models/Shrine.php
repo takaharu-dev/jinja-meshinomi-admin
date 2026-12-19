@@ -25,7 +25,8 @@ use Illuminate\Support\Facades\DB;
  * 神社。
  */
 #[Fillable([
-    'slug', 'name', 'kana', 'area_id', 'catch', 'benefit', 'address', 'official_url', 'instagram_url', 'reel_url', 'latitude', 'longitude', 'highlight',
+    'slug', 'name', 'kana', 'area_id', 'catch', 'benefit', 'address', 'official_url', 'instagram_url', 'reel_url', 'latitude', 'longitude',
+    'founded_year', 'founded_label', 'founded_note', 'highlight',
     'after_visit', 'popularity', 'has_goshuin', 'is_published',
 ])]
 class Shrine extends Model
@@ -41,6 +42,7 @@ class Shrine extends Model
         return [
             'latitude' => 'float',
             'longitude' => 'float',
+            'founded_year' => 'integer',
             'popularity' => 'integer',
             'has_goshuin' => 'boolean',
             'is_published' => 'boolean',

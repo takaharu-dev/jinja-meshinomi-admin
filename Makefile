@@ -117,6 +117,15 @@ links-prod: guard-prod ## 本番の DB で、公式サイト・公式Instagram �
 	@printf '本番の DB（%s）の神社に公式サイト・公式Instagram を入れます。よければ y: ' '$(DB_HOST_NOW)'; read ans; [ "$$ans" = y ] || { echo 'やめました'; exit 1; }
 	@$(ARTISAN) shrines:fill-links
 
+founded-dry-prod: guard-prod ## 本番の DB で、創建が空の神社に入る値を確かめるだけ
+	@$(ARTISAN) config:clear --quiet
+	@$(ARTISAN) shrines:fill-founded --dry-run
+
+founded-prod: guard-prod ## 本番の DB で、創建が空の神社に調べた創建年を入れる（確認してから実行）
+	@$(ARTISAN) config:clear --quiet
+	@printf '本番の DB（%s）の神社に創建年を入れます。よければ y: ' '$(DB_HOST_NOW)'; read ans; [ "$$ans" = y ] || { echo 'やめました'; exit 1; }
+	@$(ARTISAN) shrines:fill-founded
+
 # ---------- 安全装置 ----------
 
 db-host: ## いま .env でつないでいる DB のホストを出す

@@ -155,6 +155,8 @@ describe('作成・編集', function () {
         '公式Instagram がアカウントでなくリール' => [['instagram_url' => 'https://www.instagram.com/reel/DAbc123/'], ['instagram_url' => 'regex']],
         'リールがアカウントの URL' => [['reel_url' => 'https://www.instagram.com/jinja_meshinomi/'], ['reel_url' => 'regex']],
         'リールが Instagram でない' => [['reel_url' => 'https://www.tiktok.com/@x/video/123'], ['reel_url' => 'regex']],
+        '並び順の西暦だけで創建年が空' => [['founded_year' => 768, 'founded_label' => ''], ['founded_label' => 'required_with']],
+        '並び順の西暦が範囲外' => [['founded_year' => -800, 'founded_label' => '不詳'], ['founded_year' => 'min']],
         '緯度だけ入っている' => [['latitude' => '35.664918', 'longitude' => ''], ['longitude' => 'required_with']],
         '緯度が範囲外' => [['latitude' => '91', 'longitude' => '139.748543'], ['latitude' => 'max']],
     ]);
@@ -209,6 +211,23 @@ describe('作成・編集', function () {
         '投稿' => 'https://instagram.com/p/DAbCdEfGh12',
         'アカウント名つき' => 'https://www.instagram.com/jinja_meshinomi/reel/DAbCdEfGh12/',
     ]);
+
+    it('創建を保存できる。紀元前はマイナス、神代なら西暦は空でよい', function () {
+        Livewire::test(CreateShrine::class)
+            ->fillForm(validShrineInput(['founded_year' => -91, 'founded_label' => '崇神天皇7年（社伝）', 'founded_note' => '剣を祀ったのが始まり。']))
+            ->call('create')
+            ->assertHasNoFormErrors();
+        expect(Shrine::firstWhere('slug', 'atago'))
+            ->founded_year->toBe(-91)
+            ->founded_label->toBe('崇神天皇7年（社伝）')
+            ->founded_note->toBe('剣を祀ったのが始まり。');
+
+        Livewire::test(CreateShrine::class)
+            ->fillForm(validShrineInput(['slug' => 'hie', 'founded_year' => '', 'founded_label' => '神代']))
+            ->call('create')
+            ->assertHasNoFormErrors();
+        expect(Shrine::firstWhere('slug', 'hie'))->founded_year->toBeNull()->founded_label->toBe('神代');
+    });
 
     it('緯度・経度を保存できる。空なら null になる', function () {
         Livewire::test(CreateShrine::class)
