@@ -139,6 +139,29 @@ class ShrineForm
                             ->required()
                             ->maxLength(255),
                     ]),
+                Section::make('創建')
+                    ->description('公開サイトの神社年表に出る。分からなければ空のまま（年表に出ないだけ）')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('founded_label')
+                            ->label('創建年')
+                            ->placeholder('神護景雲2年（768年）')
+                            ->helperText('年表にそのまま出る。言い伝えなら「崇神天皇7年（社伝）」のように書く')
+                            ->requiredWith('founded_year,founded_note')
+                            ->maxLength(255),
+                        TextInput::make('founded_year')
+                            ->label('並び順に使う西暦')
+                            ->placeholder('768')
+                            ->helperText('年表で並べるための数字で、画面には出ない。紀元前はマイナス（前91年なら -91）。神代・有史以前なら空にすると一番上に並ぶ')
+                            ->integer()
+                            ->minValue(-700)
+                            ->maxValue(2100),
+                        TextInput::make('founded_note')
+                            ->label('創建のいきさつ')
+                            ->placeholder('平城京の守護を願って、御蓋山のふもとに社殿が建てられた。')
+                            ->maxLength(255)
+                            ->columnSpanFull(),
+                    ]),
                 Section::make('地酒')
                     ->relationship('sake')
                     ->columns(2)
