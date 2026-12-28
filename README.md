@@ -53,12 +53,13 @@ flowchart LR
 | | 参拝記録 | 参拝した日・神社・寄ったお店・本文（段落は空行区切り）。写真 |
 | | お店 | 店名・ジャンル・予算・日本酒・一人でも入りやすいか。写真 |
 | | 特集 | タイトル（件数を入れられる）・導入文と、並べる神社の条件（悩み・エリア・こだわり・キーワード） |
+| | 地酒 | 都道府県ごとの、その土地で有名なお酒。酒蔵・市区町村・紹介・ゆかりの神社とのつながり。写真 |
 | 設定（ふだんは触らない） | 悩み・都道府県・市区町村・駅・祭神・くくり | 表示名・スラッグ・コード・並び順など。最初に整えたら、ふだんは触らない。くくりは「東京十社」「神宮」「大社」「東照宮」「天満宮」のような神社をまとめる呼び名 |
 
 - ホーム（ダッシュボード）には「登録の状況」として、神社（公開中・非公開）・神社を登録した都道府県・悩み・祭神・お店（日本酒が飲めるお店）・日本酒の銘柄（御神酒のある神社）の数を出す。押すとその一覧を開く。登録は各一覧の右上のボタンから行う
 - メニューには件数を出し、一覧の見出しは「神社の一覧」、右上のボタンは「神社を登録」のように、何の画面で何ができるかを言葉で示す
 - データがまだない一覧には「まだ登録されていません／右上のボタンから追加できます。」と出す
-- 写真の画面は神社・お店・参拝記録で共通。保存先は `ADMIN_PHOTO_DISK` で切り替える
+- 写真の画面は神社・お店・参拝記録・祭神・地酒で共通。保存先は `ADMIN_PHOTO_DISK` で切り替える
 - アップロードした写真は、長い辺を1600ピクセルまで縮めて WebP にしてから保存する（元のファイルは保存しない）。スマホ写真の向き（EXIF）も反映する
 - ほかのデータで使われているもの（参拝記録がある神社、神社に紐づいているお店など）は消せず、通知で理由を出す
 
@@ -148,6 +149,8 @@ erDiagram
     deities ||--o{ shrine_deity : ""
     shrines ||--o{ shrine_shrine_group : ""
     shrine_groups ||--o{ shrine_shrine_group : ""
+    prefectures ||--o{ sakes : ""
+    shrines |o--o{ sakes : ""
     shrines ||--o{ visit_logs : ""
     shops |o--o{ visit_logs : ""
 
@@ -208,6 +211,14 @@ erDiagram
         bool has_omiki
         string recommended_brand
     }
+    sakes {
+        bigint prefecture_id FK
+        string name
+        string brewery
+        string municipality
+        bigint shrine_id FK
+        string shrine_note
+    }
     deities {
         string name UK
         string slug UK
@@ -255,13 +266,14 @@ erDiagram
 ```
 
 - 主なカラムだけ載せています。全テーブルに `id` と timestamps があります
-- `photos` は神社・参拝記録・お店・祭神に付くポリモーフィック関連です（`photoable_type` は `shrine` / `visit_log` / `shop` / `deity`）。フリー素材や生成AIの画像は `credit`・`license`・`source_url` に出典を入れ、本体で表示します
+- `photos` は神社・参拝記録・お店・祭神・地酒に付くポリモーフィック関連です（`photoable_type` は `shrine` / `visit_log` / `shop` / `deity` / `sake`）。フリー素材や生成AIの画像は `credit`・`license`・`source_url` に出典を入れ、本体で表示します
 - 祭神（`deities`）は `shrine_deity.sort_order` の先頭を主祭神として本体に出す。同じ神様は複数の神社で使い回す
 - 祭神には本体の祭神ページに出す紹介（`summary`・`aliases`・`description`・`myth`）、ご利益（`deity_worry`）、写真を持てる。どれも空ならページに出さない
 - 祭神の `slug` は本体の祭神ページ（`/deities/{slug}`）の URL。空のまま保存すると読みがなからローマ字で作る（`app/Support/KanaRomaji.php`）。slug が空の祭神は `artisan deities:fill-slugs` でまとめて埋められる
 - 都道府県・市区町村（`prefectures`・`areas`。画面では「市区町村」、本体では「エリア」）は、全国地方公共団体コード（`code`。都道府県は2桁、市区町村は5桁）の順に並べる。都道府県のコードは表示名から自動で入る。市区町村のコードは `make area-codes`（`artisan areas:fill-codes`）で、国土地理院の住所検索・逆ジオコーディング API から入れられる。分からなかったものは画面で手入力する
 - 神社の創建（`founded_year`・`founded_label`・`founded_note`）は本体の神社年表（`/timeline/shrines`）に出す。`founded_label` が空の神社は出さない。調べた値は `database/data/shrine_founded.csv` に出典つきでまとめてあり、`artisan shrines:fill-founded`（本番は `make founded-prod`）で、創建が空の神社にだけ入れる
 - 神社の `latitude`・`longitude` は本体の詳細ページに地図を埋め込むのに使う（空なら地図の代わりに「Googleマップで開く」の枠）。編集画面の「住所から取得」か、`artisan shrines:geocode` で空の神社をまとめて、住所から入れられる（国土地理院の住所検索 API。キー不要）。`--dry-run` で確認だけ、`--all` で入っている神社も調べ直す
+- 地酒（`sakes`）は産地（都道府県）ごとのお酒で、神社ごとの御神酒・おすすめ銘柄（`shrine_sakes`）とは別のもの。調べた値は `database/data/sakes.csv` にまとめてあり、`artisan sakes:fill`（本番は `make sakes-prod`）で、まだ登録していないものだけ入れる。`--photos` を付けると、Wikimedia Commons の写真も撮影者・ライセンスつきで入れる。公開サイトにはまだ出していない
 - くくり（`shrine_groups`）は、あとで本体にくくり別の一覧ページを作れるよう `slug` を持つ。よく使うものは `artisan db:seed --class=ShrineGroupSeeder` で入る
 - `features.conditions` は、本体の `/api/shrines` と同じ形式（`worry` / `area` / `k` / `q`）の検索条件です。特集に並べる神社は、この条件で自動で決まります
 

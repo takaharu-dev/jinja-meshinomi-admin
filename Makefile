@@ -11,7 +11,7 @@ PROD_HOST_PATTERN = tidbcloud.com
 
 .DEFAULT_GOAL := help
 .PHONY: help up down restart shell tinker migrate migrate-status rollback seed admin storage-link \
-	test lint fix geocode geocode-dry area-codes area-codes-dry migrate-prod migrate-status-prod geocode-prod geocode-dry-prod area-codes-prod area-codes-dry-prod links-dry-prod links-prod \
+	test lint fix geocode geocode-dry area-codes area-codes-dry migrate-prod migrate-status-prod geocode-prod geocode-dry-prod area-codes-prod area-codes-dry-prod links-dry-prod links-prod sakes-dry-prod sakes-prod \
 	db-host guard-dev guard-prod
 
 help: ## コマンドの一覧を出す
@@ -125,6 +125,15 @@ founded-prod: guard-prod ## 本番の DB で、創建が空の神社に調べた
 	@$(ARTISAN) config:clear --quiet
 	@printf '本番の DB（%s）の神社に創建年を入れます。よければ y: ' '$(DB_HOST_NOW)'; read ans; [ "$$ans" = y ] || { echo 'やめました'; exit 1; }
 	@$(ARTISAN) shrines:fill-founded
+
+sakes-dry-prod: guard-prod ## 本番の DB に入る地酒を確かめるだけ
+	@$(ARTISAN) config:clear --quiet
+	@$(ARTISAN) sakes:fill --photos --dry-run
+
+sakes-prod: guard-prod ## 本番の DB に、まだない地酒を写真つきで入れる（確認してから実行）
+	@$(ARTISAN) config:clear --quiet
+	@printf '本番の DB（%s）に地酒を写真つきで入れます。よければ y: ' '$(DB_HOST_NOW)'; read ans; [ "$$ans" = y ] || { echo 'やめました'; exit 1; }
+	@$(ARTISAN) sakes:fill --photos
 
 # ---------- 安全装置 ----------
 
