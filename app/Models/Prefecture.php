@@ -64,4 +64,14 @@ class Prefecture extends Model
     {
         return $this->hasMany(Area::class);
     }
+
+    /**
+     * この都道府県の地酒。
+     *
+     * @return HasMany<Sake, $this>
+     */
+    public function sakes(): HasMany
+    {
+        return $this->hasMany(Sake::class);
+    }
 }

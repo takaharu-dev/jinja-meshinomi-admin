@@ -1,0 +1,47 @@
+prefecture,name,brewery,municipality,shrine_path,shrine_note,photo_url,photo_caption,photo_credit,photo_license,photo_page
+北海道,男山,男山,旭川市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/%E6%97%A5%E6%9C%AC%E9%85%92_%E7%94%B7%E5%B1%B1.jpg/1280px-%E6%97%A5%E6%9C%AC%E9%85%92_%E7%94%B7%E5%B1%B1.jpg,男山の酒樽が並ぶ庭,pakku,CC BY 3.0,https://commons.wikimedia.org/wiki/File:%E6%97%A5%E6%9C%AC%E9%85%92_%E7%94%B7%E5%B1%B1.jpg
+青森県,田酒,西田酒造店,青森市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/NISHIDA_SAKE_BREWERY.jpg/1280px-NISHIDA_SAKE_BREWERY.jpg,田酒の蔵元、西田酒造店,Animataru,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:NISHIDA_SAKE_BREWERY.jpg
+岩手県,南部美人,南部美人,二戸市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Nanbu_Bijin_headquarters.jpg/1280px-Nanbu_Bijin_headquarters.jpg,南部美人の酒蔵,Yasu,CC BY-SA 3.0,https://commons.wikimedia.org/wiki/File:Nanbu_Bijin_headquarters.jpg
+宮城県,浦霞,佐浦,塩竈市,/miyagi/shiogama/shiogama-jinja,鹽竈神社の御神酒を造る酒屋として続いてきた蔵。,https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Saura_Urakasumi.jpg/1280px-Saura_Urakasumi.jpg,浦霞の蔵元、佐浦,Suikotei,CC BY 4.0,https://commons.wikimedia.org/wiki/File:Saura_Urakasumi.jpg
+秋田県,新政,新政酒造,秋田市,,,,,,,
+山形県,出羽桜,出羽桜酒造,天童市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Dewazakura_shuzo.JPG/1280px-Dewazakura_shuzo.JPG,出羽桜の蔵元、出羽桜酒造,Suz-b,CC BY-SA 3.0,https://commons.wikimedia.org/wiki/File:Dewazakura_shuzo.JPG
+福島県,大七,大七酒造,二本松市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/DAISHICHI_SAKE_BREWERY.JPG/1280px-DAISHICHI_SAKE_BREWERY.JPG,大七の蔵元、大七酒造,妖精書士,CC0,https://commons.wikimedia.org/wiki/File:DAISHICHI_SAKE_BREWERY.JPG
+茨城県,郷乃誉,須藤本家,笠間市,,,,,,,
+栃木県,鳳凰美田,小林酒造,小山市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Kobayashisake.jpg/1280px-Kobayashisake.jpg,鳳凰美田の蔵元、小林酒造,Kobayashi shuzo,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Kobayashisake.jpg
+群馬県,水芭蕉,永井酒造,川場村,,,,,,,
+埼玉県,神亀,神亀酒造,蓮田市,,,,,,,
+千葉県,東薫,東薫酒造,香取市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Tokun_Brewery_ac_%281%29.jpg/1280px-Tokun_Brewery_ac_%281%29.jpg,東薫の蔵元、東薫酒造,Asturio Cantabrio,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Tokun_Brewery_ac_(1).jpg
+東京都,澤乃井,小澤酒造,青梅市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Ozawa_shuzo1.jpg/1280px-Ozawa_shuzo1.jpg,澤乃井の蔵元、小澤酒造,江戸村のとくぞう,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Ozawa_shuzo1.jpg
+神奈川県,いづみ橋,泉橋酒造,海老名市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Izumibashi_Syuzo_Brewery_Head_Office.JPG/1280px-Izumibashi_Syuzo_Brewery_Head_Office.JPG,いづみ橋の蔵元、泉橋酒造,Abasaa,パブリックドメイン,https://commons.wikimedia.org/wiki/File:Izumibashi_Syuzo_Brewery_Head_Office.JPG
+新潟県,八海山,八海醸造,南魚沼市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/HAKKAISAN_BREWERY.jpg/1280px-HAKKAISAN_BREWERY.jpg,八海山の蔵元、八海醸造の社屋,Rebirth10,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:HAKKAISAN_BREWERY.jpg
+富山県,満寿泉,桝田酒造店,富山市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/%E6%A1%9D%E7%94%B0%E9%85%92%E9%80%A0%E5%BA%97_%2814145549573%29.jpg/1280px-%E6%A1%9D%E7%94%B0%E9%85%92%E9%80%A0%E5%BA%97_%2814145549573%29.jpg,満寿泉の蔵元、桝田酒造店,superidoljp,CC BY-SA 2.0,https://commons.wikimedia.org/wiki/File:%E6%A1%9D%E7%94%B0%E9%85%92%E9%80%A0%E5%BA%97_(14145549573).jpg
+石川県,菊姫,菊姫,白山市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Tsurugi_Kikuhime_2021-03_ac_%282%29.jpg/1280px-Tsurugi_Kikuhime_2021-03_ac_%282%29.jpg,菊姫の酒蔵,Asturio Cantabrio,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Tsurugi_Kikuhime_2021-03_ac_(2).jpg
+福井県,黒龍,黒龍酒造,永平寺町,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/KOKURYU_SAKE_BREWING%2C_Eiheiji.jpg/1280px-KOKURYU_SAKE_BREWING%2C_Eiheiji.jpg,黒龍の蔵元、黒龍酒造,運動会プロテインパワー,CC BY-SA 4.0,"https://commons.wikimedia.org/wiki/File:KOKURYU_SAKE_BREWING,_Eiheiji.jpg"
+山梨県,七賢,山梨銘醸,北杜市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Shichkensakagura.jpg/960px-Shichkensakagura.jpg,七賢の蔵元、山梨銘醸,KenjiKamibayashi,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Shichkensakagura.jpg
+長野県,真澄,宮坂醸造,諏訪市,/nagano/suwa/suwa-taisha,名前は、諏訪大社の宝物「真澄の鏡」にちなむ。,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Miyasaka_Brewery_Cella_Masumi_entrance_3.jpg/1280px-Miyasaka_Brewery_Cella_Masumi_entrance_3.jpg,真澄の蔵元、宮坂醸造の店舗入口,Ina-valley,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Miyasaka_Brewery_Cella_Masumi_entrance_3.jpg
+岐阜県,蓬莱,渡辺酒造店,飛騨市,,,,,,,
+静岡県,磯自慢,磯自慢酒造,焼津市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Isojiman_Brewery_2020-04_ac.jpg/1280px-Isojiman_Brewery_2020-04_ac.jpg,磯自慢の蔵元、磯自慢酒造,Asturio Cantabrio,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Isojiman_Brewery_2020-04_ac.jpg
+愛知県,醸し人九平次,萬乗醸造,名古屋市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/View_of_Banjo-jozo_%281%29%2C_Nishikadota_Odaka-cho_Midori_Ward_Nagoya_City_2023.jpg/1280px-View_of_Banjo-jozo_%281%29%2C_Nishikadota_Odaka-cho_Midori_Ward_Nagoya_City_2023.jpg,醸し人九平次の蔵元、萬乗醸造,Tomio344456,CC BY-SA 4.0,"https://commons.wikimedia.org/wiki/File:View_of_Banjo-jozo_(1),_Nishikadota_Odaka-cho_Midori_Ward_Nagoya_City_2023.jpg"
+三重県,作,清水清三郎商店,鈴鹿市,,,,,,,
+滋賀県,七本鎗,冨田酒造,長浜市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Tomita_Shuzo_2022_ac_%282%29.jpg/1280px-Tomita_Shuzo_2022_ac_%282%29.jpg,七本鎗の蔵元、冨田酒造,Asturio Cantabrio,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Tomita_Shuzo_2022_ac_(2).jpg
+京都府,月桂冠,月桂冠,京都市伏見区,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Gekkeikan_Okura_Sake_Museum02s4592.jpg/1280px-Gekkeikan_Okura_Sake_Museum02s4592.jpg,月桂冠大倉記念館の周りの酒蔵,663highland,CC BY 2.5,https://commons.wikimedia.org/wiki/File:Gekkeikan_Okura_Sake_Museum02s4592.jpg
+大阪府,秋鹿,秋鹿酒造,能勢町,,,,,,,
+兵庫県,白鷹,白鷹,西宮市,/mie/ise/ise-jingu,伊勢神宮で毎日供えられる御料酒に選ばれている。,https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Hakutaka_Barrels_at_Sarutahiko_Shrine%2C_Ise.jpg/1280px-Hakutaka_Barrels_at_Sarutahiko_Shrine%2C_Ise.jpg,伊勢の猿田彦神社に奉納された白鷹の酒樽,Miyuki Meinaka,CC BY-SA 4.0,"https://commons.wikimedia.org/wiki/File:Hakutaka_Barrels_at_Sarutahiko_Shrine,_Ise.jpg"
+奈良県,みむろ杉,今西酒造,桜井市,/nara/sakurai/omiwa-jinja,酒造りの神様を祀る大神神社のふもとで、三輪山の伏流水を使って仕込む。,,,,,
+和歌山県,紀土,平和酒造,海南市,,,,,,,
+鳥取県,千代むすび,千代むすび酒造,境港市,,,https://upload.wikimedia.org/wikipedia/commons/b/b1/Chiyomusubi_Shuzou.jpg,千代むすびの蔵元、千代むすび酒造,KASEI,CC BY-SA 3.0,https://commons.wikimedia.org/wiki/File:Chiyomusubi_Shuzou.jpg
+島根県,李白,李白酒造,松江市,,,,,,,
+岡山県,御前酒,辻本店,真庭市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Gozensyu_shop01.jpg/1280px-Gozensyu_shop01.jpg,御前酒の蔵元、辻本店の店舗,Miya.m,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Gozensyu_shop01.jpg
+広島県,賀茂鶴,賀茂鶴酒造,東広島市,,,https://upload.wikimedia.org/wikipedia/commons/d/d4/Kamotsuru_Sake_Brewing.jpg,賀茂鶴の蔵元、賀茂鶴酒造,OS6,CC BY-SA 3.0,https://commons.wikimedia.org/wiki/File:Kamotsuru_Sake_Brewing.jpg
+山口県,獺祭,獺祭,岩国市,,,,,,,
+徳島県,鳴門鯛,本家松浦酒造場,鳴門市,,,,,,,
+香川県,金陵,西野金陵,琴平町,/kagawa/kotohira/kotohiragu-kagawa,金刀比羅宮の御神酒。,https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Kinryou_20191125_01.jpg/1280px-Kinryou_20191125_01.jpg,金陵の蔵元、西野金陵,Dokudami,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Kinryou_20191125_01.jpg
+愛媛県,梅錦,梅錦山川,四国中央市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Umenishiki-1.jpg/1280px-Umenishiki-1.jpg,梅錦の蔵元、梅錦山川,As6022014,CC BY-SA 3.0,https://commons.wikimedia.org/wiki/File:Umenishiki-1.jpg
+高知県,酔鯨,酔鯨酒造,高知市,,,,,,,
+福岡県,喜多屋,喜多屋,八女市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Kitaya%2C_Yame.jpg/1280px-Kitaya%2C_Yame.jpg,喜多屋の酒蔵,皓月旗,CC BY 4.0,"https://commons.wikimedia.org/wiki/File:Kitaya,_Yame.jpg"
+佐賀県,鍋島,富久千代酒造,鹿島市,,,https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/View_of_Fukuchiyo_Brewery.jpg/1280px-View_of_Fukuchiyo_Brewery.jpg,鍋島の蔵元、富久千代酒造,そらみみ,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:View_of_Fukuchiyo_Brewery.jpg
+長崎県,六十餘洲,今里酒造,波佐見町,,,,,,,
+熊本県,香露,熊本県酒造研究所,熊本市,,,,,,,
+大分県,西の関,萱島酒造,国東市,,,,,,,
+宮崎県,千徳,千徳酒造,延岡市,,,,,,,
+鹿児島県,天賦,西酒造,日置市,,,,,,,
