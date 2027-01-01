@@ -6,13 +6,17 @@ use App\Filament\Resources\Features\Pages\CreateFeature;
 use App\Filament\Resources\Features\Pages\EditFeature;
 use App\Filament\Resources\Features\Pages\ListFeatures;
 use App\Filament\Resources\Features\Tables\FeaturesTable;
+use App\Filament\RichEditor\PhotoBlock;
 use App\Models\Area;
 use App\Models\Feature;
 use App\Models\Shrine;
 use App\Models\User;
 use App\Models\Worry;
+use App\Support\PhotoOptimizer;
 use Filament\Forms\Components\Repeater;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -53,6 +57,7 @@ it('条件を選んで特集を作れ、空の条件は保存されない', func
     Area::factory()->create(['slug' => 'minato']);
 
     Livewire::test(CreateFeature::class)
+        ->fillForm(['mode' => 'auto'])
         ->fillForm(validFeatureInput([
             'conditions' => ['worry' => $worry->slug, 'area' => null, 'k' => ['solo', 'sake'], 'q' => '  '],
         ]))
@@ -67,6 +72,7 @@ it('条件を選んで特集を作れ、空の条件は保存されない', func
 
 it('件数を入れるのにタイトルに %d がなければエラー', function () {
     Livewire::test(CreateFeature::class)
+        ->fillForm(['mode' => 'auto'])
         ->fillForm(validFeatureInput(['title' => '仕事でモヤモヤした日に行きたい神社']))
         ->call('create')
         ->assertHasFormErrors(['title']);
@@ -76,6 +82,7 @@ it('件数を入れるのにタイトルに %d がなければエラー', functi
 
 it('件数を入れないなら %d はなくてよい', function () {
     Livewire::test(CreateFeature::class)
+        ->fillForm(['mode' => 'auto'])
         ->fillForm(validFeatureInput(['title' => '一人で行ける神社と一杯', 'is_numbered' => false]))
         ->call('create')
         ->assertHasNoFormErrors();
@@ -113,10 +120,10 @@ describe('手で選ぶ特集', function () {
 
         $undo = Repeater::fake();
         Livewire::test(CreateFeature::class)
-            ->fillForm(['is_curated' => 1])
+            ->fillForm(['mode' => 'pick'])
             ->fillForm([
                 'title' => '登山みたいに行く神社', 'is_numbered' => false, 'slug' => 'tozan', 'summary' => 's', 'lead' => 'l',
-                'is_curated' => 1, 'closing' => '締め', 'sort_order' => 0,
+                'mode' => 'pick', 'closing' => '締め', 'sort_order' => 0,
                 'items' => [
                     ['shrine_id' => $haruna->id, 'heading' => '登って、登って、その先に', 'body' => "一段落目\n\n二段落目", 'difficulty' => 3],
                     ['shrine_id' => $oiwa->id, 'heading' => null, 'body' => null, 'difficulty' => null],
@@ -137,8 +144,9 @@ describe('手で選ぶ特集', function () {
     it('神社を1社も選ばないとエラー', function () {
         $undo = Repeater::fake();
         Livewire::test(CreateFeature::class)
-            ->fillForm(['is_curated' => 1])
-            ->fillForm(validFeatureInput(['is_curated' => 1, 'items' => []]))
+            ->fillForm(['mode' => 'pick'])
+            ->fillForm(['mode' => 'auto'])
+            ->fillForm(validFeatureInput(['mode' => 'pick', 'items' => []]))
             ->call('create')
             ->assertHasFormErrors(['items']);
         $undo();
@@ -150,7 +158,7 @@ describe('手で選ぶ特集', function () {
 
         $undo = Repeater::fake();
         Livewire::test(EditFeature::class, ['record' => $feature->getRouteKey()])
-            ->fillForm(['is_curated' => 1])
+            ->fillForm(['mode' => 'pick'])
             ->fillForm(['items' => [['shrine_id' => $shrine->id]]])
             ->call('save')
             ->assertHasNoFormErrors();
@@ -158,7 +166,7 @@ describe('手で選ぶ特集', function () {
             ->and($feature->items()->count())->toBe(1);
 
         Livewire::test(EditFeature::class, ['record' => $feature->getRouteKey()])
-            ->fillForm(['is_curated' => 0])
+            ->fillForm(['mode' => 'auto'])
             ->call('save')
             ->assertHasNoFormErrors();
         $undo();
@@ -171,7 +179,7 @@ describe('手で選ぶ特集', function () {
         $feature = Feature::factory()->create(['is_curated' => true, 'conditions' => []]);
         $feature->items()->create(['shrine_id' => Shrine::factory()->create(['name' => '御岩神社', 'is_published' => false])->id, 'heading' => '自然界の中へ', 'body' => '絶妙に暗い。', 'difficulty' => 2]);
 
-        Livewire::test(ListFeatures::class)->assertTableColumnStateSet('conditions', '手で選ぶ（1社）', $feature);
+        Livewire::test(ListFeatures::class)->assertTableColumnStateSet('conditions', '神社ごとに書く（1社）', $feature);
         Livewire::test(EditFeature::class, ['record' => $feature->getRouteKey()])
             ->mountAction('preview')
             ->assertMountedActionModalSee(['御岩神社', '自然界の中へ', '絶妙に暗い。', '非公開の神社なので']);
@@ -182,5 +190,72 @@ describe('手で選ぶ特集', function () {
         Feature::factory()->create()->items()->create(['shrine_id' => $shrine->id]);
 
         expect(fn () => $shrine->delete())->toThrow(QueryException::class);
+    });
+});
+
+describe('自由に書く特集', function () {
+    $paragraph = fn (string $text): array => ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => $text]]];
+    $block = fn (string $id, array $config): array => ['type' => 'customBlock', 'attrs' => ['id' => $id, 'config' => $config]];
+
+    it('文章の途中に部品を差し込んで作れる', function () use ($paragraph, $block) {
+        $shrine = Shrine::factory()->create(['name' => '御岩神社']);
+
+        Livewire::test(CreateFeature::class)
+            ->assertSchemaStateSet(['mode' => 'article'])
+            ->fillForm([
+                'title' => '登山みたいに行く神社', 'slug' => 'tozan', 'summary' => 's', 'sort_order' => 0,
+                'content' => ['type' => 'doc', 'content' => [$paragraph('前'), $block('shrine', ['shrine_id' => $shrine->id]), $paragraph('後')]],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $feature = Feature::firstWhere('slug', 'tozan');
+        expect($feature->mode())->toBe('article')
+            ->and(array_column($feature->content['content'], 'type'))->toBe(['paragraph', 'customBlock', 'paragraph'])
+            ->and($feature->content['content'][1]['attrs'])->toEqual(['id' => 'shrine', 'config' => ['shrine_id' => $shrine->id]]);
+
+        Livewire::test(ListFeatures::class)->assertTableColumnStateSet('conditions', '自由に書く', $feature);
+    });
+
+    it('本文が空ならエラー', function () {
+        Livewire::test(CreateFeature::class)
+            ->fillForm(['title' => 't', 'slug' => 'tozan', 'summary' => 's', 'sort_order' => 0])
+            ->call('create')
+            ->assertHasFormErrors(['content']);
+    });
+
+    it('神社ごとに書いた特集を変えると内容が本文に移り、戻せば元の形に戻る', function () {
+        $shrine = Shrine::factory()->create(['name' => '御岩神社', 'is_published' => false]);
+        $feature = Feature::factory()->create(['is_curated' => true, 'conditions' => [], 'lead' => "導入1\n\n導入2", 'closing' => '締め']);
+        $feature->items()->create(['shrine_id' => $shrine->id, 'heading' => '自然界の中へ', 'body' => "絶妙に暗い。\n二行目", 'difficulty' => 2]);
+
+        Livewire::test(EditFeature::class, ['record' => $feature->getRouteKey()])
+            ->assertSchemaStateSet(['mode' => 'pick'])
+            ->fillForm(['mode' => 'article'])
+            ->assertNotified('書いてある内容を本文に移しました')
+            ->call('save')
+            ->assertHasNoFormErrors()
+            ->mountAction('preview')
+            ->assertMountedActionModalSee(['導入1', '導入2', 'きつさで選ぶ', '1. 御岩神社｜自然界の中へ', '絶妙に暗い。', '非公開の神社なので', '締め']);
+
+        $feature->refresh();
+        expect($feature->mode())->toBe('article')
+            ->and(array_column($feature->content['content'], 'type'))->toBe(['paragraph', 'paragraph', 'heading', 'customBlock', 'heading', 'paragraph', 'customBlock', 'heading', 'paragraph'])
+            ->and($feature->lead)->toBe("導入1\n\n導入2")
+            ->and($feature->items()->count())->toBe(1);
+
+        Livewire::test(EditFeature::class, ['record' => $feature->getRouteKey()])
+            ->fillForm(['mode' => 'pick'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        expect($feature->fresh()->mode())->toBe('pick')->and($feature->fresh()->content)->not->toBeNull();
+    });
+
+    it('写真は縮めて保存し、幅と高さも入れる', function () {
+        Storage::fake(config('admin.photos.disk'));
+        $path = app(PhotoOptimizer::class)->store(UploadedFile::fake()->image('a.jpg', 1200, 800)->get());
+
+        expect(PhotoBlock::withSize(['path' => $path, 'caption' => '参道']))->toBe(['path' => $path, 'caption' => '参道', 'width' => 1200, 'height' => 800])
+            ->and(PhotoBlock::toPreviewHtml(['path' => $path, 'caption' => '<b>参道']))->toContain($path, '&lt;b&gt;参道');
     });
 });
