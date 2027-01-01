@@ -13,6 +13,11 @@
     <h2 style="margin: 16px 0 4px; font-size: 22px; font-weight: 700;">{{ $feature->displayTitle($published->count()) }}</h2>
     <p style="opacity: .7;">{{ $feature->summary }}</p>
 
+    @if ($feature->is_article)
+        <div class="fi-prose" style="margin-top: 14px;">
+            {!! \Filament\Forms\Components\RichEditor\RichContentRenderer::make($feature->content)->customBlocks(\App\Support\FeatureArticle::BLOCKS)->toHtml() !!}
+        </div>
+    @else
     @foreach ($paragraphs($feature->lead) as $p)
         <p style="margin-top: 14px; white-space: pre-line;">{{ $p }}</p>
     @endforeach
@@ -37,5 +42,6 @@
                 <p style="margin-top: 12px; white-space: pre-line;">{{ $p }}</p>
             @endforeach
         </div>
+    @endif
     @endif
 </div>

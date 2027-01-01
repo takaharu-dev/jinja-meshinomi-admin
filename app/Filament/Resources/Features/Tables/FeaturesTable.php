@@ -27,10 +27,12 @@ class FeaturesTable
                     ->searchable(['title', 'summary']),
                 TextColumn::make('slug')->label('スラッグ')->searchable()->toggleable(),
                 TextColumn::make('conditions')
-                    ->label('並べる神社')
-                    ->state(fn (Feature $record): string => $record->is_curated
-                        ? '手で選ぶ（'.$record->items_count.'社）'
-                        : self::describeConditions($record->conditions)),
+                    ->label('書き方')
+                    ->state(fn (Feature $record): string => match ($record->mode()) {
+                        'article' => '自由に書く',
+                        'pick' => '神社ごとに書く（'.$record->items_count.'社）',
+                        default => self::describeConditions($record->conditions),
+                    }),
                 ToggleColumn::make('is_published')->label('公開'),
             ])
             ->defaultSort('sort_order')

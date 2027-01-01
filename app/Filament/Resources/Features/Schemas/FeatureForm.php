@@ -11,16 +11,20 @@ use App\Models\Feature;
 use App\Models\FeatureShrine;
 use App\Models\Shrine;
 use App\Models\Worry;
+use App\Support\FeatureArticle;
 use Closure;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -36,17 +40,18 @@ class FeatureForm
                         TextInput::make('title')
                             ->label('タイトル')
                             ->placeholder('仕事でモヤモヤした日に行きたい神社%d選')
-                            ->helperText('「件数を入れる」をオンにすると、%d に並べる神社の数が入る')
+                            ->helperText(fn (Get $get): ?string => self::isArticle($get) ? null : '「件数を入れる」をオンにすると、%d に並べる神社の数が入る')
                             ->required()
                             ->maxLength(255)
                             ->rule(fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
-                                if ($get('is_numbered') && ! str_contains((string) $value, '%d')) {
+                                if (! self::isArticle($get) && $get('is_numbered') && ! str_contains((string) $value, '%d')) {
                                     $fail('件数を入れるときは、タイトルに %d を入れてください。');
                                 }
                             })
                             ->columnSpanFull(),
                         Toggle::make('is_numbered')
                             ->label('タイトルに件数を入れる')
+                            ->visible(fn (Get $get): bool => ! self::isArticle($get))
                             ->live(),
                         SlugInput::make()
                             ->placeholder('career'),
@@ -57,36 +62,60 @@ class FeatureForm
                             ->columnSpanFull(),
                         Textarea::make('lead')
                             ->label('導入文')
+                            ->visible(fn (Get $get): bool => ! self::isArticle($get))
                             ->helperText('空行で段落を分ける')
                             ->required()
                             ->rows(8)
                             ->columnSpanFull(),
                         TextInput::make('meta_description')
                             ->label('検索結果に出す説明文')
-                            ->helperText('空なら導入文の先頭が出る。120文字までが目安')
+                            ->helperText(fn (Get $get): string => (self::isArticle($get) ? '空なら一覧に出す説明が出る' : '空なら導入文の先頭が出る').'。120文字までが目安')
                             ->maxLength(255)
                             ->columnSpanFull(),
                     ]),
-                Section::make('神社の並べ方')
+                Section::make('書き方')
                     ->schema([
-                        Radio::make('is_curated')
+                        Radio::make('mode')
                             ->hiddenLabel()
                             ->options([
-                                0 => '条件で自動',
-                                1 => '手で選ぶ',
+                                'article' => '自由に書く',
+                                'pick' => '神社ごとに書く',
+                                'auto' => '条件で自動',
                             ])
                             ->descriptions([
-                                0 => '条件に当てはまる神社を全部並べる',
-                                1 => '神社を1社ずつ選んで、神社ごとに文章を書く',
+                                'article' => 'ブログのように書いて、途中に写真や神社カードを差し込む',
+                                'pick' => '神社を1社ずつ選んで、神社ごとの欄に文章を書く',
+                                'auto' => '条件に当てはまる神社を全部並べる',
                             ])
-                            ->formatStateUsing(fn (mixed $state): int => (int) $state)
-                            ->default(0)
+                            ->formatStateUsing(fn (?Feature $record): string => $record?->mode() ?? 'article')
                             ->required()
-                            ->live(),
+                            ->live()
+                            ->afterStateUpdated(self::fillArticleFromCurated(...)),
+                    ]),
+                Section::make('本文')
+                    ->description('右の「ブロック」から、写真・神社カード・地酒カード・きつさの表を好きな場所に差し込める')
+                    ->visible(self::isArticle(...))
+                    ->columnSpanFull()
+                    ->schema([
+                        RichEditor::make('content')
+                            ->hiddenLabel()
+                            ->json()
+                            ->customBlocks(FeatureArticle::BLOCKS)
+                            ->toolbarButtons([
+                                ['h2', 'h3'],
+                                ['bold', 'link'],
+                                ['bulletList', 'orderedList', 'blockquote'],
+                                ['customBlocks'],
+                                ['undo', 'redo'],
+                            ])
+                            ->activePanel('customBlocks')
+                            ->stickyToolbar()
+                            ->extraInputAttributes(['style' => 'min-height: 480px; line-height: 2;'])
+                            ->required(),
                     ]),
                 Section::make('並べる神社と文章')
                     ->description('上から順に並ぶ。つまんで動かすと順番を変えられる。非公開の神社は本体サイトに出ない')
-                    ->visible(fn (Get $get): bool => (bool) $get('is_curated'))
+                    ->visible(fn (Get $get): bool => $get('mode') === 'pick')
                     ->columnSpanFull()
                     ->schema([
                         self::itemsRepeater(),
@@ -96,7 +125,7 @@ class FeatureForm
                             ->rows(4),
                     ]),
                 Section::make('並べる神社の条件')
-                    ->visible(fn (Get $get): bool => ! $get('is_curated'))
+                    ->visible(fn (Get $get): bool => $get('mode') === 'auto')
                     ->description('本体の「神社を探す」と同じ条件。当てはまる公開中の神社が自動で並ぶ。空の条件は使わない')
                     ->columns(2)
                     ->schema([
@@ -176,21 +205,53 @@ class FeatureForm
             ]);
     }
 
+    private static function isArticle(Get $get): bool
+    {
+        return $get('mode') === 'article';
+    }
+
     /**
-     * 保存の前に、空の条件を取り除く。手で選ぶ特集では条件の欄が出ないので、今ある条件には触らない。
+     * 「神社ごとに書く」で保存した特集を「自由に書く」に変えたとき、本文がまだなければ、書いてある内容を本文に移す。
+     * 元の内容は消さないので、書き方を戻せば前の形に戻る。
+     */
+    private static function fillArticleFromCurated(Get $get, Set $set, ?Feature $record): void
+    {
+        if (! self::isArticle($get) || ! $record?->is_curated || ! FeatureArticle::isBlank($record->content)) {
+            return;
+        }
+
+        $set('content', FeatureArticle::fromCurated($record));
+        Notification::make()
+            ->title('書いてある内容を本文に移しました')
+            ->body('最後に保存した内容から作っています。保存するまでは反映されません')
+            ->success()
+            ->send();
+    }
+
+    /**
+     * 保存の前に、書き方を列に直し、空の条件を取り除く。選んでいない書き方の内容には触らない。
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
     public static function prepareForSave(array $data): array
     {
-        if ($data['is_curated'] ?? false) {
-            unset($data['conditions']);
-
-            return $data;
+        $mode = $data['mode'] ?? 'auto';
+        unset($data['mode']);
+        $data['is_article'] = $mode === 'article';
+        // 記事に変えても「神社ごとに書く」だったことは残し、戻したときに元の形になるようにする
+        if ($mode !== 'article') {
+            $data['is_curated'] = $mode === 'pick';
         }
 
-        $data['conditions'] = Feature::normalizeConditions((array) ($data['conditions'] ?? []));
+        if ($mode === 'auto') {
+            $data['conditions'] = Feature::normalizeConditions((array) ($data['conditions'] ?? []));
+        } else {
+            unset($data['conditions']);
+        }
+        if ($mode === 'article') {
+            $data['is_numbered'] = false;
+        }
 
         return $data;
     }

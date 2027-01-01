@@ -16,14 +16,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * 特集。並べ方は2つ。
+ * 特集。書き方は3つ。
  *
  * - 条件で自動：conditions（本体の /api/shrines と同じ検索条件）に当てはまる神社を並べる
  * - 手で選ぶ（is_curated）：選んだ神社（items）を、神社ごとの文章と一緒に並べる
+ * - 自由に書く（is_article）：content に書いた記事を出す。写真・神社カードなどは App\Support\FeatureArticle::BLOCKS
  *
  * conditions の形：{"worry": "career", "area": "minato", "k": ["solo"], "q": "神楽坂"}（どれも省略可）
  */
-#[Fillable(['slug', 'title', 'is_numbered', 'summary', 'lead', 'is_curated', 'closing', 'meta_description', 'conditions', 'sort_order', 'is_published'])]
+#[Fillable(['slug', 'title', 'is_numbered', 'summary', 'lead', 'is_curated', 'is_article', 'content', 'closing', 'meta_description', 'conditions', 'sort_order', 'is_published'])]
 class Feature extends Model
 {
     /** @use HasFactory<FeatureFactory> */
@@ -80,6 +81,8 @@ class Feature extends Model
         return [
             'is_numbered' => 'boolean',
             'is_curated' => 'boolean',
+            'is_article' => 'boolean',
+            'content' => 'array',
             'is_published' => 'boolean',
         ];
     }
@@ -95,6 +98,16 @@ class Feature extends Model
             get: fn (?string $value): array => $value === null ? [] : (array) json_decode($value, true),
             set: fn (?array $value): string => json_encode((object) ($value ?? []), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
         );
+    }
+
+    /** 書き方（管理画面の選択肢） */
+    public function mode(): string
+    {
+        return match (true) {
+            $this->is_article => 'article',
+            $this->is_curated => 'pick',
+            default => 'auto',
+        };
     }
 
     /**

@@ -23,7 +23,7 @@ class EditFeature extends EditRecord
             Action::make('preview')
                 ->label('記事を確認')
                 ->color('gray')
-                ->visible(fn (Feature $record): bool => $record->is_curated)
+                ->visible(fn (Feature $record): bool => $record->mode() !== 'auto')
                 ->modalHeading('記事の確認（最後に保存した内容）')
                 ->modalWidth(Width::ThreeExtraLarge)
                 ->modalContent(fn (Feature $record): View => view('filament.feature-preview', [
