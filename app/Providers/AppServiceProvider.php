@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Models\Deity;
+use App\Models\Feature;
 use App\Models\Sake;
 use App\Models\Shop;
 use App\Models\Shrine;
@@ -40,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
             'shop' => Shop::class,
             'deity' => Deity::class,
             'sake' => Sake::class,
+            'feature' => Feature::class,
         ]);
     }
 }

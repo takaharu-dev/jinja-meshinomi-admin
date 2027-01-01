@@ -17,6 +17,7 @@ class CreateFeature extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        return FeatureForm::prepareForSave($data);
+        // conditions は必須の列なので、手で選ぶ特集でも空の条件を入れておく
+        return ['conditions' => [], ...FeatureForm::prepareForSave($data)];
     }
 }

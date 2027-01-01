@@ -11,12 +11,14 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class FeaturesTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount('items'))
             ->columns([
                 TextColumn::make('sort_order')->label('並び順')->sortable(),
                 TextColumn::make('title')
@@ -25,8 +27,10 @@ class FeaturesTable
                     ->searchable(['title', 'summary']),
                 TextColumn::make('slug')->label('スラッグ')->searchable()->toggleable(),
                 TextColumn::make('conditions')
-                    ->label('条件')
-                    ->state(fn (Feature $record): string => self::describeConditions($record->conditions ?? [])),
+                    ->label('並べる神社')
+                    ->state(fn (Feature $record): string => $record->is_curated
+                        ? '手で選ぶ（'.$record->items_count.'社）'
+                        : self::describeConditions($record->conditions)),
                 ToggleColumn::make('is_published')->label('公開'),
             ])
             ->defaultSort('sort_order')
