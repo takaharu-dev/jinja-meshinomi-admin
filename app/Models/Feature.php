@@ -4,24 +4,30 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPhotos;
 use App\Models\Concerns\HasSortOrder;
 use Database\Factories\FeatureFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * 特集。conditions（本体の /api/shrines と同じ検索条件）に当てはまる神社を自動で並べる。
+ * 特集。並べ方は2つ。
+ *
+ * - 条件で自動：conditions（本体の /api/shrines と同じ検索条件）に当てはまる神社を並べる
+ * - 手で選ぶ（is_curated）：選んだ神社（items）を、神社ごとの文章と一緒に並べる
  *
  * conditions の形：{"worry": "career", "area": "minato", "k": ["solo"], "q": "神楽坂"}（どれも省略可）
  */
-#[Fillable(['slug', 'title', 'is_numbered', 'summary', 'lead', 'conditions', 'sort_order', 'is_published'])]
+#[Fillable(['slug', 'title', 'is_numbered', 'summary', 'lead', 'is_curated', 'closing', 'meta_description', 'conditions', 'sort_order', 'is_published'])]
 class Feature extends Model
 {
     /** @use HasFactory<FeatureFactory> */
-    use HasFactory, HasSortOrder;
+    use HasFactory, HasPhotos, HasSortOrder;
 
     /**
      * conditions の k（こだわり）に入れられる値。本体の backend/data.go の kodawaris と揃える。
@@ -73,9 +79,32 @@ class Feature extends Model
     {
         return [
             'is_numbered' => 'boolean',
-            'conditions' => 'array',
+            'is_curated' => 'boolean',
             'is_published' => 'boolean',
         ];
+    }
+
+    /**
+     * 条件が空のときも {} で保存する（[] だと本体の Go がオブジェクトとして読めない）。
+     *
+     * @return Attribute<array<string, mixed>, array<string, mixed>>
+     */
+    protected function conditions(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): array => $value === null ? [] : (array) json_decode($value, true),
+            set: fn (?array $value): string => json_encode((object) ($value ?? []), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+        );
+    }
+
+    /**
+     * 手で選んだ神社（並べた順）。
+     *
+     * @return HasMany<FeatureShrine, $this>
+     */
+    public function items(): HasMany
+    {
+        return $this->hasMany(FeatureShrine::class)->ordered();
     }
 
     #[Scope]

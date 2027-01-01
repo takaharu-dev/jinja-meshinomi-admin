@@ -8,8 +8,11 @@ use App\Filament\Resources\Features\Pages\ListFeatures;
 use App\Filament\Resources\Features\Tables\FeaturesTable;
 use App\Models\Area;
 use App\Models\Feature;
+use App\Models\Shrine;
 use App\Models\User;
 use App\Models\Worry;
+use Filament\Forms\Components\Repeater;
+use Illuminate\Database\QueryException;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -101,4 +104,83 @@ it('条件の正規化は、知らないこだわりを捨てる', function () {
 
 it('条件がないときは「すべての神社」と出す', function () {
     expect(FeaturesTable::describeConditions([]))->toBe('条件なし（すべての神社）');
+});
+
+describe('手で選ぶ特集', function () {
+    it('神社を選び、神社ごとの文章と順番をつけて作れる', function () {
+        $oiwa = Shrine::factory()->create(['name' => '御岩神社', 'is_published' => true]);
+        $haruna = Shrine::factory()->create(['name' => '榛名神社', 'is_published' => true]);
+
+        $undo = Repeater::fake();
+        Livewire::test(CreateFeature::class)
+            ->fillForm(['is_curated' => 1])
+            ->fillForm([
+                'title' => '登山みたいに行く神社', 'is_numbered' => false, 'slug' => 'tozan', 'summary' => 's', 'lead' => 'l',
+                'is_curated' => 1, 'closing' => '締め', 'sort_order' => 0,
+                'items' => [
+                    ['shrine_id' => $haruna->id, 'heading' => '登って、登って、その先に', 'body' => "一段落目\n\n二段落目", 'difficulty' => 3],
+                    ['shrine_id' => $oiwa->id, 'heading' => null, 'body' => null, 'difficulty' => null],
+                ],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $undo();
+
+        $feature = Feature::firstWhere('slug', 'tozan');
+        expect($feature->is_curated)->toBeTrue()
+            ->and($feature->closing)->toBe('締め')
+            ->and($feature->items->pluck('shrine_id')->all())->toBe([$haruna->id, $oiwa->id])
+            ->and($feature->items[0]->difficulty)->toBe(3)
+            ->and($feature->items[1]->difficulty)->toBeNull();
+    });
+
+    it('神社を1社も選ばないとエラー', function () {
+        $undo = Repeater::fake();
+        Livewire::test(CreateFeature::class)
+            ->fillForm(['is_curated' => 1])
+            ->fillForm(validFeatureInput(['is_curated' => 1, 'items' => []]))
+            ->call('create')
+            ->assertHasFormErrors(['items']);
+        $undo();
+    });
+
+    it('並べ方を手で選ぶに変えても元の条件は残り、条件に戻しても選んだ神社は残る', function () {
+        $shrine = Shrine::factory()->create();
+        $feature = Feature::factory()->create(['conditions' => ['q' => '神楽坂']]);
+
+        $undo = Repeater::fake();
+        Livewire::test(EditFeature::class, ['record' => $feature->getRouteKey()])
+            ->fillForm(['is_curated' => 1])
+            ->fillForm(['items' => [['shrine_id' => $shrine->id]]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        expect($feature->fresh()->conditions)->toBe(['q' => '神楽坂'])
+            ->and($feature->items()->count())->toBe(1);
+
+        Livewire::test(EditFeature::class, ['record' => $feature->getRouteKey()])
+            ->fillForm(['is_curated' => 0])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $undo();
+        expect($feature->fresh()->is_curated)->toBeFalse()
+            ->and($feature->fresh()->conditions)->toBe(['q' => '神楽坂'])
+            ->and($feature->items()->count())->toBe(1);
+    });
+
+    it('一覧に選んだ神社の数が出て、編集画面で記事を確認できる', function () {
+        $feature = Feature::factory()->create(['is_curated' => true, 'conditions' => []]);
+        $feature->items()->create(['shrine_id' => Shrine::factory()->create(['name' => '御岩神社', 'is_published' => false])->id, 'heading' => '自然界の中へ', 'body' => '絶妙に暗い。', 'difficulty' => 2]);
+
+        Livewire::test(ListFeatures::class)->assertTableColumnStateSet('conditions', '手で選ぶ（1社）', $feature);
+        Livewire::test(EditFeature::class, ['record' => $feature->getRouteKey()])
+            ->mountAction('preview')
+            ->assertMountedActionModalSee(['御岩神社', '自然界の中へ', '絶妙に暗い。', '非公開の神社なので']);
+    });
+
+    it('特集で使っている神社は削除できない', function () {
+        $shrine = Shrine::factory()->create();
+        Feature::factory()->create()->items()->create(['shrine_id' => $shrine->id]);
+
+        expect(fn () => $shrine->delete())->toThrow(QueryException::class);
+    });
 });

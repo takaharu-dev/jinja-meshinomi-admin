@@ -20,7 +20,7 @@ use Filament\Tables\Table;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
- * 写真（神社・参拝記録・お店・祭神で共通）。
+ * 写真（神社・参拝記録・お店・祭神・地酒・特集で共通）。
  * フリー素材を使うときは、撮影者・ライセンス・元の URL を入れる（本体で出典として表示する）。
  *
  * 保存先のディスクとフォルダは config/admin.php の photos（ADMIN_PHOTO_DISK）で決める。

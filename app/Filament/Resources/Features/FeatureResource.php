@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Features;
 
+use App\Filament\RelationManagers\PhotosRelationManager;
 use App\Filament\Resources\Features\Pages\CreateFeature;
 use App\Filament\Resources\Features\Pages\EditFeature;
 use App\Filament\Resources\Features\Pages\ListFeatures;
@@ -52,6 +53,14 @@ class FeatureResource extends Resource
     public static function table(Table $table): Table
     {
         return FeaturesTable::configure($table);
+    }
+
+    /** 先頭の写真が、記事のメイン写真になる */
+    public static function getRelations(): array
+    {
+        return [
+            PhotosRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

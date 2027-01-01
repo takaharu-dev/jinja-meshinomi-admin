@@ -52,7 +52,7 @@ flowchart LR
 | 一覧を見る | 神社 | 基本情報・紹介文・地酒・公開の編集。編集画面の下のタブで悩み（メイン）・祭神（並び順。先頭が主祭神）・くくり・最寄り駅（徒歩分数・最寄り）・参拝後のお店（距離・おすすめ）・写真を紐づける。祭神とくくりはタブからその場で新しく作れる。一覧の上のタブで「公開中」「非公開」「写真がない」に絞れる |
 | | 参拝記録 | 参拝した日・神社・寄ったお店・本文（段落は空行区切り）。写真 |
 | | お店 | 店名・ジャンル・予算・日本酒・一人でも入りやすいか。写真 |
-| | 特集 | タイトル（件数を入れられる）・導入文と、並べる神社の条件（悩み・エリア・こだわり・キーワード） |
+| | 特集 | タイトル（件数を入れられる）・導入文・説明文・メイン写真。並べ方は「条件で自動」（悩み・エリア・こだわり・キーワード）と「手で選ぶ」（神社を選んで並べ、神社ごとに見出し・本文・きつさを書く。締めの文章も）。手で選ぶ特集は、非公開のまま「記事を確認」で流れを読める |
 | | 地酒 | 都道府県ごとの、その土地で有名なお酒。酒蔵・市区町村・紹介・ゆかりの神社とのつながり。写真 |
 | 設定（ふだんは触らない） | 悩み・都道府県・市区町村・駅・祭神・くくり | 表示名・スラッグ・コード・並び順など。最初に整えたら、ふだんは触らない。くくりは「東京十社」「神宮」「大社」「東照宮」「天満宮」のような神社をまとめる呼び名 |
 
@@ -149,6 +149,8 @@ erDiagram
     deities ||--o{ shrine_deity : ""
     shrines ||--o{ shrine_shrine_group : ""
     shrine_groups ||--o{ shrine_shrine_group : ""
+    features ||--o{ feature_shrine : ""
+    shrines ||--o{ feature_shrine : ""
     prefectures ||--o{ sakes : ""
     shrines |o--o{ sakes : ""
     shrines ||--o{ visit_logs : ""
@@ -247,8 +249,18 @@ erDiagram
     features {
         string slug UK
         string title
+        bool is_curated
         json conditions
+        text closing
         bool is_published
+    }
+    feature_shrine {
+        bigint feature_id FK
+        bigint shrine_id FK
+        string heading
+        text body
+        int difficulty
+        int sort_order
     }
     visit_logs {
         string slug UK
@@ -266,7 +278,7 @@ erDiagram
 ```
 
 - 主なカラムだけ載せています。全テーブルに `id` と timestamps があります
-- `photos` は神社・参拝記録・お店・祭神・地酒に付くポリモーフィック関連です（`photoable_type` は `shrine` / `visit_log` / `shop` / `deity` / `sake`）。フリー素材や生成AIの画像は `credit`・`license`・`source_url` に出典を入れ、本体で表示します
+- `photos` は神社・参拝記録・お店・祭神・地酒・特集に付くポリモーフィック関連です（`photoable_type` は `shrine` / `visit_log` / `shop` / `deity` / `sake` / `feature`）。フリー素材や生成AIの画像は `credit`・`license`・`source_url` に出典を入れ、本体で表示します
 - 祭神（`deities`）は `shrine_deity.sort_order` の先頭を主祭神として本体に出す。同じ神様は複数の神社で使い回す
 - 祭神には本体の祭神ページに出す紹介（`summary`・`aliases`・`description`・`myth`）、ご利益（`deity_worry`）、写真を持てる。どれも空ならページに出さない
 - 祭神の `slug` は本体の祭神ページ（`/deities/{slug}`）の URL。空のまま保存すると読みがなからローマ字で作る（`app/Support/KanaRomaji.php`）。slug が空の祭神は `artisan deities:fill-slugs` でまとめて埋められる
@@ -275,7 +287,8 @@ erDiagram
 - 神社の `latitude`・`longitude` は本体の詳細ページに地図を埋め込むのに使う（空なら地図の代わりに「Googleマップで開く」の枠）。編集画面の「住所から取得」か、`artisan shrines:geocode` で空の神社をまとめて、住所から入れられる（国土地理院の住所検索 API。キー不要）。`--dry-run` で確認だけ、`--all` で入っている神社も調べ直す
 - 地酒（`sakes`）は産地（都道府県）ごとのお酒で、神社ごとの御神酒・おすすめ銘柄（`shrine_sakes`）とは別のもの。調べた値は `database/data/sakes.csv` にまとめてあり、`artisan sakes:fill`（本番は `make sakes-prod`）で、まだ登録していないものだけ入れる。`--photos` を付けると、Wikimedia Commons の写真も撮影者・ライセンスつきで入れる。公開サイトにはまだ出していない
 - くくり（`shrine_groups`）は、あとで本体にくくり別の一覧ページを作れるよう `slug` を持つ。よく使うものは `artisan db:seed --class=ShrineGroupSeeder` で入る
-- `features.conditions` は、本体の `/api/shrines` と同じ形式（`worry` / `area` / `k` / `q`）の検索条件です。特集に並べる神社は、この条件で自動で決まります
+- `features.conditions` は、本体の `/api/shrines` と同じ形式（`worry` / `area` / `k` / `q`）の検索条件です。`features.is_curated` が false の特集に並べる神社は、この条件で自動で決まります。条件が空のときは `{}` を入れます
+- `features.is_curated` が true の特集は、`feature_shrine` に入れた神社を `sort_order` の順に並べます（`heading` 見出し・`body` 本文・`difficulty` きつさ1〜3）。特集で使っている神社は削除できません
 
 ## ローカルでの起動
 

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Feature;
+use Illuminate\Support\Facades\DB;
 
 it('検索条件を本体の /api/shrines と同じ形の JSON で持てる', function () {
     $feature = Feature::factory()->create(['conditions' => ['worry' => 'career', 'k' => ['solo', 'sake']]]);
@@ -25,4 +26,11 @@ it('公開中の特集を sort_order 順に取得できる', function () {
     Feature::factory()->create(['slug' => 'draft', 'sort_order' => 0]);
 
     expect(Feature::published()->ordered()->pluck('slug')->all())->toBe(['first', 'second']);
+});
+
+it('条件が空でも、JSON は [] ではなく {} で保存する（本体の Go が読めるように）', function () {
+    $feature = Feature::factory()->create(['conditions' => []]);
+
+    expect(DB::table('features')->where('id', $feature->id)->value('conditions'))->toBe('{}')
+        ->and($feature->fresh()->conditions)->toBe([]);
 });
